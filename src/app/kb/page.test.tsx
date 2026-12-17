@@ -56,3 +56,13 @@ it("only offers the Courses shortcut when learning is available", async () => {
   state.courses = false; render(await KbBrowsePage());
   expect(screen.queryByRole("link", { name: en.kb.openCourses })).not.toBeInTheDocument();
 });
+
+const literal = (text: string) => new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+it("points to the Chat Guide from the Knowledge Base home and from a topic", async () => {
+  render(await KbBrowsePage());
+  expect(screen.getByRole("link", { name: literal(en.kb.askChatTitle) })).toHaveAttribute("href", "/chat");
+  cleanup();
+  render(await KbCategoryPage({ params: Promise.resolve({ slug: "hhp-m1-care-pathway" }) }));
+  expect(screen.getByRole("link", { name: literal(en.kb.stillUnsureTitle) })).toHaveAttribute("href", "/chat");
+  expect(screen.getByRole("link", { name: literal(en.kb.allTopics) })).toHaveAttribute("href", "/kb");
+});
