@@ -1,4 +1,4 @@
-import {cleanup,render,screen} from '@testing-library/react';
+import {cleanup,render,screen,within} from '@testing-library/react';
 import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
 import TrainingPage from './[programId]/[[...path]]/page';
 import Catalog from '../courses/page';
@@ -86,7 +86,16 @@ describe('manual navigation',()=>{
     expect(screen.queryByRole('heading',{name:'Other activity'})).not.toBeInTheDocument();
   });
   it('catalog replaces only the mapped course with the manual',async()=>{
+    // Roles without learner progress get the manual as a plain catalog card.
+    state.role='admin';
     render(await Catalog());expect(screen.getByRole('link',{name:/BHW Reference Manual/})).toHaveAttribute('href','/training/manual');
+    expect(screen.queryByText('Old Araw 1')).not.toBeInTheDocument();expect(screen.getByText('Other course')).toBeInTheDocument();
+  });
+  it('catalog shows a BHW the manual as their progress card, still without the mapped course',async()=>{
+    render(await Catalog());
+    const card=screen.getByRole('region',{name:'My training'});
+    expect(within(card).getByText('BHW Reference Manual')).toBeInTheDocument();
+    expect(screen.queryByRole('link',{name:/^BHW Reference Manual/})).not.toBeInTheDocument();
     expect(screen.queryByText('Old Araw 1')).not.toBeInTheDocument();expect(screen.getByText('Other course')).toBeInTheDocument();
   });
   it('manual opens chapters, with unavailable chapters not linked',async()=>{
