@@ -55,11 +55,11 @@ describe("ChatGuide", () => {
   it("keeps the input's label and the send button's name, and labels feedback in words", async () => {
     show("en");
     fireEvent.change(screen.getByLabelText(en.chat.inputLabel), { target: { value: "How long should they rest?" } });
-    fireEvent.click(screen.getByRole("button", { name: en.chat.send, exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: en.chat.send }));
     expect(await screen.findByText("Five minutes of rest.")).toBeInTheDocument();
     // The start screen gives way to the conversation.
     expect(screen.queryByRole("list", { name: en.chat.suggestionsLabel })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: en.chat.feedbackUp, exact: true })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: en.chat.feedbackDown, exact: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: en.chat.feedbackUp })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: en.chat.feedbackDown })).toBeInTheDocument();
   });
 });
