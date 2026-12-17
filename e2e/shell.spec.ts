@@ -1,20 +1,20 @@
 import { expect, test, type Page } from "@playwright/test";
 import { STABLE_ADMIN, STABLE_BHW } from "./fixtures/auth";
 
-test("home page renders the foundation shell in Filipino by default", async ({ page }) => {
+test("the public landing page renders in Filipino by default", async ({ page }) => {
   await page.goto("/");
 
   await expect(page.locator("html")).toHaveAttribute("lang", "fil");
-  await expect(page.getByRole("heading", { name: "Maligayang pagdating sa BHW Connect" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Matuto, magtanong at maglingkod sa iyong barangay nang may kumpiyansa." })).toBeVisible();
   await expect(page.getByRole("link", { name: "Patakaran sa Privacy" })).toBeVisible();
 });
 
-test("language toggle switches the sample string to English", async ({ page }) => {
+test("language toggle switches the landing page to English", async ({ page }) => {
   await page.goto("/");
 
   await page.getByRole("button", { name: "English" }).click();
 
-  await expect(page.getByRole("heading", { name: "Welcome to BHW Connect" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Learn, ask and serve your barangay with confidence." })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 

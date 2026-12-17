@@ -26,17 +26,11 @@ export function NavLink({ item, label }: Props) {
     <Link prefetch={false}
       href={item.href}
       aria-current={active ? "page" : undefined}
-      className={`relative rounded-md px-2 py-1.5 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-        active ? "text-primary-text" : "text-ink/70 hover:text-ink"
+      className={`whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+        active ? "bg-primary/10 font-semibold text-ink" : "font-medium text-ink/75 hover:bg-ink/5 hover:text-ink"
       }`}
     >
       {label}
-      {active ? (
-        <span
-          aria-hidden="true"
-          className="absolute inset-x-2 -bottom-[9px] h-0.5 rounded-full bg-primary-text"
-        />
-      ) : null}
     </Link>
   );
 }

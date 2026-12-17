@@ -13,7 +13,7 @@ export function manualTitle(p: Pick<ManualProgress, "contentKey" | "title_fil" |
 export function ContinueLink({ to, locale }: { to: ContinueTarget; locale: Locale }) {
   const en = locale === "en";
   return (
-    <Link prefetch={false} href={to.href} className="rounded-md bg-primary px-5 py-3 font-medium text-on-primary">
+    <Link prefetch={false} href={to.href} className="inline-flex min-h-12 flex-col justify-center rounded-xl bg-primary px-5 py-2.5 font-semibold text-on-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
       {en ? "Continue where you left off" : "Ituloy kung saan ka tumigil"}
       <span className="block text-xs font-normal">
         {to.subchapterNumber} · {en ? to.title_en : to.title_fil}
@@ -58,21 +58,22 @@ export function MyTrainingCard({ progress, locale }: { progress: ManualProgress;
   return (
     <section
       aria-labelledby={`my-training-${progress.programId}`}
-      className="flex w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-ink/15 shadow-sm"
+      className="grid w-full overflow-hidden rounded-3xl border border-ink/10 bg-surface shadow-sm lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
     >
-      <div className="flex flex-col gap-5 bg-celebration/10 p-5 sm:p-6">
+      <div className="flex flex-col gap-6 p-5 sm:p-7 lg:justify-center">
         <div className="flex items-center gap-4 sm:gap-5">
           <ProgressRing
             counts={progress.counts}
             state={progress.state}
             locale={locale}
+            className="h-24 w-24 sm:h-32 sm:w-32"
             label={text(`Kabuuang progreso sa ${title}`, `Overall progress in ${title}`)}
           />
-          <div className="flex min-w-0 flex-col gap-2">
-            <h2 id={`my-training-${progress.programId}`} className="text-sm font-semibold text-primary-text">
+          <div className="flex min-w-0 flex-col items-start gap-2">
+            <h2 id={`my-training-${progress.programId}`} className="text-xs font-semibold uppercase tracking-wide text-primary-text">
               {text("Ang aking pagsasanay", "My training")}
             </h2>
-            <p className="text-xl font-semibold leading-tight sm:text-2xl">{title}</p>
+            <p className="text-xl font-bold leading-tight sm:text-3xl">{title}</p>
             <p className="text-sm text-ink/80">
               {progress.counts.total
                 ? text(
@@ -84,7 +85,7 @@ export function MyTrainingCard({ progress, locale }: { progress: ManualProgress;
             <StatusChip state={progress.state} locale={locale} />
           </div>
         </div>
-        <div className="flex flex-col gap-3 rounded-xl border border-ink/10 bg-canvas p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 rounded-2xl bg-canvas p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div className="flex min-w-0 flex-col items-start gap-2">
             <p className="text-sm font-medium text-ink">{nextStep}</p>
             {currentSubchapter && lessonsToMilestone > 0 ? (
@@ -110,7 +111,7 @@ export function MyTrainingCard({ progress, locale }: { progress: ManualProgress;
             <Link
               prefetch={false}
               href={currentChapter?.href ?? manualHref}
-              className="rounded-md bg-primary px-5 py-3 text-center font-medium text-on-primary"
+              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-primary px-5 py-3 text-center font-semibold text-on-primary"
             >
               {currentChapter
                 ? text("Tingnan ang susunod na hakbang", "View your next step")
@@ -120,13 +121,13 @@ export function MyTrainingCard({ progress, locale }: { progress: ManualProgress;
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 p-5 sm:p-6">
+      <div className="flex flex-col gap-3 border-t border-ink/10 p-5 sm:p-7 lg:border-l lg:border-t-0">
         <h3 className="text-sm font-semibold text-ink/80">{text("Mga kabanata", "Chapters")}</h3>
         <ul className="flex flex-col gap-3">
           {progress.chapters.map((ch) => {
             const name = `${text("Kabanata", "Chapter")} ${ch.number}: ${en ? ch.title_en : ch.title_fil}`;
             return (
-              <li key={ch.id} className="flex flex-col gap-1.5 rounded-lg border border-ink/10 p-3">
+              <li key={ch.id} className="flex flex-col gap-2 rounded-xl border border-ink/10 bg-canvas/60 p-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   {ch.href ? (
                     <Link prefetch={false} href={ch.href} className="text-sm font-medium underline-offset-2 hover:underline">
@@ -154,7 +155,7 @@ export function MyTrainingCard({ progress, locale }: { progress: ManualProgress;
 
         {next || currentChapter ? (
           <div className="flex flex-wrap items-center gap-3">
-            <Link prefetch={false} href={manualHref} className="rounded-md border border-ink/20 px-4 py-2 font-medium text-ink">
+            <Link prefetch={false} href={manualHref} className="inline-flex min-h-11 items-center rounded-xl border border-ink/20 px-4 py-2 font-medium text-ink hover:bg-ink/5">
               {text("Tingnan ang buong manual", "View the whole manual")}
             </Link>
           </div>

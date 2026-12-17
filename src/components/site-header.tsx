@@ -35,7 +35,7 @@ export function SiteHeader({ signedIn, account, notificationsEnabled, notifUnrea
   const moreItems = navItems.filter((item) => item.group === "more" || item.group === "admin");
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ink/10 bg-canvas">
+    <header className="sticky top-0 z-40 border-b border-ink/10 bg-surface">
       <div className={`mx-auto flex max-w-7xl gap-2 px-4 sm:gap-4 sm:px-6 ${signedIn && account ? "flex-col py-2 md:flex-row md:items-center md:justify-between md:py-4" : "flex-col py-2 min-[560px]:flex-row min-[560px]:items-center min-[560px]:justify-between min-[560px]:py-4"}`}>
         <div className={`flex items-center gap-2 md:gap-6 ${signedIn && account ? "w-full justify-between md:w-auto md:justify-start" : "w-full min-[560px]:w-auto"}`}>
           <Link prefetch={false}

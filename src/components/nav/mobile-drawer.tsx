@@ -23,6 +23,8 @@ type Props = {
   initialA11y: A11ySettings;
 };
 
+export const OPEN_MENU_EVENT = "bhw:open-menu";
+
 const ITEM_CLASS =
   "flex min-h-12 items-center rounded-md px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
@@ -58,6 +60,13 @@ export function MobileDrawer({ account, items, labels, descriptions, initialA11y
     else dialog.removeAttribute("open");
     setOpen(false);
   }
+
+  // The phone tab bar's "More" tab opens this same drawer.
+  useEffect(() => {
+    const onOpen = () => show();
+    window.addEventListener(OPEN_MENU_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_MENU_EVENT, onOpen);
+  }, []);
 
   // Any navigation — a drawer link, or back/forward while it's open —
   // closes it, so a BHW never lands on a new page with the drawer covering it.
@@ -117,7 +126,7 @@ export function MobileDrawer({ account, items, labels, descriptions, initialA11y
         onClick={(event) => {
           if (event.target === event.currentTarget) close();
         }}
-        className="mobile-drawer fixed inset-y-0 left-0 m-0 h-full max-h-none w-[85vw] max-w-80 bg-canvas p-0 text-ink shadow-xl backdrop:bg-ink/50"
+        className="mobile-drawer fixed inset-y-0 left-0 m-0 h-full max-h-none w-[85vw] max-w-80 bg-surface p-0 text-ink shadow-xl backdrop:bg-ink/50"
       >
         <div className="flex h-full flex-col overflow-y-auto">
           <div className="flex items-start justify-between gap-2 border-b border-ink/10 px-4 py-3">

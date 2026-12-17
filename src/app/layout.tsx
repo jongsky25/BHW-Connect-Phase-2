@@ -7,6 +7,7 @@ import { isAppRole, isPreviewableRole } from "@/lib/auth/roles";
 import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
 import { PreviewBar } from "@/components/preview/preview-bar";
 import { PreviewProvider } from "@/components/preview/preview-provider";
+import { MobileTabBar } from "@/components/nav/mobile-tab-bar";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SpotFeedbackWidget } from "@/components/spot-feedback/spot-feedback-widget";
@@ -18,6 +19,7 @@ import { displayCookieName, parseDisplayCookie } from "@/lib/settings/display-co
 import { primaryColorHex } from "@/lib/settings/palette";
 import { displayAttributes, parseA11ySettings } from "@/lib/settings/types";
 import type { AppUser } from "@/lib/supabase/app-user";
+import { getNavItems } from "@/lib/nav/nav-items";
 import { getRequestFeatureFlags } from "@/lib/supabase/request";
 import { createClient } from "@/lib/supabase/server";
 import "./globals.css";
@@ -96,7 +98,7 @@ export default async function RootLayout({
       {...displayAttributes(a11y)}
       className={`${geistSans.variable} ${geistMono.variable} ${atkinsonHyperlegible.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-canvas text-ink">
+      <body className={`flex min-h-full flex-col bg-canvas text-ink ${account ? "pb-[calc(3.75rem+env(safe-area-inset-bottom))] md:pb-0 print:pb-0" : ""}`}>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <PreviewProvider isPreview={Boolean(preview)}>
             <a
@@ -119,7 +121,8 @@ export default async function RootLayout({
               {signedIn && flags.elearning ? <LessonClarificationLink locale={locale} /> : null}
               {children}
             </main>
-            <SiteFooter />
+            <SiteFooter showMyFeedback={spotFeedbackAllowed} />
+            {account ? <MobileTabBar items={getNavItems({ role: account.role, flags })} /> : null}
             {spotFeedbackAllowed ? <SpotFeedbackWidget /> : null}
           </PreviewProvider>
         </NextIntlClientProvider>

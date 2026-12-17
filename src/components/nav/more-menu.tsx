@@ -34,14 +34,14 @@ export function MoreMenu({ items, labels, triggerLabel, descriptions }: Props) {
         aria-haspopup="true"
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
-        className="rounded-md px-2 py-1.5 text-sm font-medium text-ink/70 transition-colors hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-ink/75 transition-colors hover:bg-ink/5 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         {triggerLabel} <span aria-hidden="true">▾</span>
       </button>
       {open ? (
         <div
           id={panelId}
-          className="absolute right-0 top-full z-50 mt-2 max-h-[70dvh] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-md border border-ink/10 bg-canvas py-1 shadow-lg"
+          className="absolute right-0 top-full z-50 mt-2 max-h-[70dvh] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-ink/10 bg-surface py-1 shadow-lg"
         >
           {items.map((item) => {
             const active = isNavItemActive(pathname, item);
