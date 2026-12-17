@@ -97,6 +97,23 @@ beforeEach(() => {
   resetFixtures();
 });
 
+describe("updateSession public landing page", () => {
+  it("sends a signed-in user from / to /home", async () => {
+    appUserRow.role = "bhw";
+    const response = await updateSession(makeRequest("/"));
+
+    expect(response.status).toBe(307);
+    expect(new URL(response.headers.get("location") ?? "").pathname).toBe("/home");
+  });
+
+  it("shows / to a signed-out visitor", async () => {
+    authUser = null;
+    const response = await updateSession(makeRequest("/"));
+
+    expect(response.headers.get("location")).toBeNull();
+  });
+});
+
 describe("updateSession preview cookie (RFT B1)", () => {
   it("ignores and deletes a preview cookie on a non-admin account", async () => {
     appUserRow.role = "bhw";

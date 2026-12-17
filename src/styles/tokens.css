@@ -49,6 +49,11 @@
   /* Neutrals — warm-tinted, light mode */
   --color-canvas: #f6f2ed;
   --color-ink: #2b2420;
+  /* Raised surface for cards, the header and the footer: one step lighter
+     than the canvas in both themes, so cards read as lifted. High contrast
+     sets it equal to the canvas. Text tokens are checked against it too
+     (tokens-contrast.test.ts). */
+  --color-surface: #fffcf8;
 
   /* Semantic status — light-mode values. See the dark-mode block below
      (INC-19a gap #1): these fail WCAG contrast against the dark canvas
@@ -70,12 +75,13 @@
   :root {
     --color-canvas: #221b16;
     --color-ink: #f5ede4;
+    --color-surface: #2a221c;
     --color-primary-text: var(--color-primary-display);
     --color-secondary: #0f9ea0;
     --color-success: #289f5a;
-    --color-warning: #ba750a;
+    --color-warning: #c98010;
     --color-danger: #d67575;
-    --color-info: #448fcd;
+    --color-info: #4e97d4;
     --color-assess-surface: #1e2a35;
   }
 }
@@ -87,6 +93,7 @@
   color-scheme: light;
   --color-canvas: #f6f2ed;
   --color-ink: #2b2420;
+  --color-surface: #fffcf8;
   --color-primary-text: var(--color-primary);
   --color-success: #1f7a45;
   --color-warning: #8f5a08;
@@ -99,12 +106,13 @@
   color-scheme: dark;
   --color-canvas: #221b16;
   --color-ink: #f5ede4;
+  --color-surface: #2a221c;
   --color-primary-text: var(--color-primary-display);
   --color-secondary: #0f9ea0;
   --color-success: #289f5a;
-  --color-warning: #ba750a;
+  --color-warning: #c98010;
   --color-danger: #d67575;
-  --color-info: #448fcd;
+  --color-info: #4e97d4;
   --color-assess-surface: #1e2a35;
 }
 
@@ -153,23 +161,27 @@
    once a user picks an explicit theme, regardless of source order. */
 :root[data-contrast="high"] {
   --color-canvas: #ffffff;
+  --color-surface: #ffffff;
   --color-ink: #000000;
 }
 
 @media (prefers-color-scheme: dark) {
   :root[data-contrast="high"] {
     --color-canvas: #000000;
+    --color-surface: #000000;
     --color-ink: #ffffff;
   }
 }
 
 :root[data-theme="light"][data-contrast="high"] {
   --color-canvas: #ffffff;
+  --color-surface: #ffffff;
   --color-ink: #000000;
 }
 
 :root[data-theme="dark"][data-contrast="high"] {
   --color-canvas: #000000;
+  --color-surface: #000000;
   --color-ink: #ffffff;
 }
 

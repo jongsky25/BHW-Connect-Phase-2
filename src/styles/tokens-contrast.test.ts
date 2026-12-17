@@ -284,6 +284,15 @@ describe("tokens.css contrast guard (increment 3.1)", () => {
       expect(ratio).toBeGreaterThanOrEqual(4.5);
     });
   }
+
+  // Cards, the header and the footer sit on --color-surface, so every text
+  // token that appears on them must clear 4.5:1 there too.
+  for (const token of ["--color-ink", "--color-primary-text", "--color-secondary", ...statusTokens]) {
+    it.each(themeNames)(`%s: ${token} on surface ≥ 4.5:1`, (theme) => {
+      const ratio = contrastRatio(resolvedColor(theme, token), resolvedColor(theme, "--color-surface"));
+      expect(ratio).toBeGreaterThanOrEqual(4.5);
+    });
+  }
 });
 
 describe("tokens.css main-colour colourways (increment 3.2)", () => {

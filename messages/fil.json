@@ -1,5 +1,10 @@
 {
   "common": {
+    "tabBarLabel": "Mabilisang nabigasyon",
+    "tabHome": "Tahanan",
+    "tabCourses": "Kurso",
+    "tabChat": "Chat",
+    "tabLibrary": "Aklatan",
     "appName": "BHW Connect",
     "tagline": "Kasama mo sa gawaing pangkalusugan ng barangay.",
     "languageToggleLabel": "Wika",
@@ -25,9 +30,22 @@
     "retryAction": "Subukan muli"
   },
   "home": {
-    "heading": "Maligayang pagdating sa BHW Connect",
-    "body": "Ito ang pundasyon ng Phase 1. Unti-unti pang idadagdag ang mga tampok, isang increment sa isang pagkakataon.",
-    "loginCta": "Mag-login"
+    "heading": "Matuto, magtanong at maglingkod sa iyong barangay nang may kumpiyansa.",
+    "body": "Mga kurso, Chat Guide para sa mabilis na sagot, at mapagkakatiwalaang sanggunian sa kalusugan sa iisang lugar, sa Filipino o Ingles.",
+    "loginCta": "Mag-login para magpatuloy",
+    "badge": "Para sa mga Barangay Health Worker",
+    "loginHint": "Gamitin ang username at password na ibinigay ng iyong admin.",
+    "featuresHeading": "Ang magagawa mo",
+    "learnTitle": "Matuto sa sariling bilis",
+    "learnBody": "Maiikling aralin mula sa BHW Reference Manual, may pretest, post-test at sertipiko.",
+    "askTitle": "Magtanong anumang oras",
+    "askBody": "Magtanong sa Chat Guide sa Filipino, Ingles o Taglish. Galing sa knowledge base ng BHW Connect ang mga sagot.",
+    "readTitle": "Madaling basahin",
+    "readBody": "Pumili ng Filipino o Ingles, mas malaking letra at mga kulay na angkop sa iyo.",
+    "previewChatQuestion": "Ano ang mga tungkulin ng BHW?",
+    "previewChatAnswer": "Ito ang sinasabi ng knowledge base…",
+    "previewTraining": "Ang aking pagsasanay",
+    "previewContinue": "Ituloy ang aralin"
   },
   "footer": {
     "copyright": "© {year} BHW Connect",

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { usePreview } from "@/components/preview/preview-provider";
@@ -140,11 +139,14 @@ export function SpotFeedbackWidget() {
         </div>
       ) : null}
       {!pick && !picking ? (
-        <div className="fixed bottom-4 right-4 z-[50] flex flex-col items-end gap-2" data-spot-feedback-ui>
-          {success ? <p role="status" className="rounded-md bg-canvas px-3 py-2 text-sm shadow">{t("sent")}</p> : null}
-          <Link href="/feedback" className="rounded-full border border-ink/20 bg-canvas px-4 py-2 text-sm shadow">{t("mine")}</Link>
-          <button type="button" onClick={() => setPicking(true)} className="min-h-[48px] rounded-full bg-primary px-5 py-3 font-medium text-on-primary shadow-lg">
-            {t("button")}
+        <div className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-[50] flex flex-col items-end gap-2 md:bottom-6 md:right-6" data-spot-feedback-ui>
+          {success ? <p role="status" className="rounded-md bg-surface px-3 py-2 text-sm shadow">{t("sent")}</p> : null}
+          <button type="button" onClick={() => setPicking(true)}
+            className="flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-ink px-3 font-medium text-canvas shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:px-5">
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+            <span className="sr-only md:not-sr-only">{t("button")}</span>
           </button>
         </div>
       ) : null}

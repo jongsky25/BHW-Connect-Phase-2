@@ -1,5 +1,10 @@
 {
   "common": {
+    "tabBarLabel": "Quick navigation",
+    "tabHome": "Home",
+    "tabCourses": "Courses",
+    "tabChat": "Chat",
+    "tabLibrary": "Library",
     "appName": "BHW Connect",
     "tagline": "Your companion for barangay health work.",
     "languageToggleLabel": "Language",
@@ -25,9 +30,22 @@
     "retryAction": "Try again"
   },
   "home": {
-    "heading": "Welcome to BHW Connect",
-    "body": "This is the foundation shell for Phase 1. Features roll out one increment at a time.",
-    "loginCta": "Log in"
+    "heading": "Learn, ask and serve your barangay with confidence.",
+    "body": "Training courses, a Chat Guide for quick answers, and trusted health references in one place, in Filipino or English.",
+    "loginCta": "Log in to continue",
+    "badge": "For Barangay Health Workers",
+    "loginHint": "Use the username and password your admin gave you.",
+    "featuresHeading": "What you can do",
+    "learnTitle": "Learn at your own pace",
+    "learnBody": "Short lessons from the BHW Reference Manual, with pretests, post-tests and certificates.",
+    "askTitle": "Ask anytime",
+    "askBody": "Ask the Chat Guide in English, Filipino or Taglish. Answers come from the BHW Connect knowledge base.",
+    "readTitle": "Easy to read",
+    "readBody": "Choose Filipino or English, larger text and the colours that suit you.",
+    "previewChatQuestion": "What are the duties of a BHW?",
+    "previewChatAnswer": "Here is what the knowledge base says…",
+    "previewTraining": "My training",
+    "previewContinue": "Continue lesson"
   },
   "footer": {
     "copyright": "© {year} BHW Connect",

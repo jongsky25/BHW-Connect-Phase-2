@@ -206,7 +206,10 @@ export async function updateSession(request: NextRequest) {
     return response;
   }
 
+  // The public landing page only makes sense signed out; a signed-in user
+  // opening the app's root goes to their own home.
   if (
+    pathname === "/" ||
     pathname === "/login" ||
     pathname === "/change-password" ||
     pathname === "/consent" ||
