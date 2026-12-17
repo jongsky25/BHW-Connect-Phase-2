@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { usePreview } from "@/components/preview/preview-provider";
 import { describeSpot, type SpotElement } from "@/lib/spot-feedback/element";
@@ -9,6 +10,7 @@ type Pick = { x: number; y: number; element: SpotElement; pagePath: string };
 
 export function SpotFeedbackWidget() {
   const t = useTranslations("spotFeedback");
+  const onChat = usePathname() === "/chat";
   const isPreview = usePreview();
   const [picking, setPicking] = useState(false);
   const [pick, setPick] = useState<Pick | null>(null);
@@ -139,7 +141,10 @@ export function SpotFeedbackWidget() {
         </div>
       ) : null}
       {!pick && !picking ? (
-        <div className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-[50] flex flex-col items-end gap-2 md:bottom-6 md:right-6" data-spot-feedback-ui>
+        <div data-spot-feedback-ui className={`fixed right-4 z-[50] flex flex-col items-end gap-2 md:right-6 ${
+          // The Chat Guide pins its question box above the tab bar; sit above that.
+          onChat ? "bottom-[calc(10.5rem+env(safe-area-inset-bottom))] md:bottom-28" : "bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-6"
+        }`}>
           {success ? <p role="status" className="rounded-md bg-surface px-3 py-2 text-sm shadow">{t("sent")}</p> : null}
           <button type="button" onClick={() => setPicking(true)}
             className="flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-ink px-3 font-medium text-canvas shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:px-5">

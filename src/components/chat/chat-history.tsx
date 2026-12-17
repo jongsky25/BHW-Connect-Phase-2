@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePreview } from "@/components/preview/preview-provider";
 import { historyText, type ChatHistoryMessage, type ChatHistoryPage, type ChatHistorySession } from "@/lib/chat/history";
 
-const buttonClass = "min-h-[44px] rounded-md border border-ink/20 px-3 py-2 text-left text-ink hover:bg-ink/5 disabled:opacity-60";
+const buttonClass = "min-h-[44px] rounded-full border border-ink/20 bg-surface px-4 py-2 text-left text-sm font-medium text-ink hover:bg-ink/5 disabled:opacity-60";
 
 export function ChatHistory() {
   const t = useTranslations("chat.history");
@@ -68,13 +68,13 @@ export function ChatHistory() {
     }
   }
 
-  return <section className="min-w-0 rounded-lg border border-ink/15 p-3">
+  return <section className="min-w-0">
     <div className="flex flex-wrap items-center gap-3">
       <button ref={toggleRef} type="button" className={buttonClass} aria-expanded={open} aria-controls={open ? "chat-history" : undefined}
         disabled={preview} onClick={toggle}>{t("heading")}</button>
-      <Link href="/kb" prefetch={false} className="inline-flex min-h-[44px] items-center text-ink underline">{t("browse")}</Link>
+      <Link href="/kb" prefetch={false} className="inline-flex min-h-[44px] items-center text-sm text-ink underline">{t("browse")}</Link>
     </div>
-    {open ? <div id="chat-history" className="mt-3 min-w-0 space-y-3">
+    {open ? <div id="chat-history" className="mt-3 min-w-0 space-y-3 rounded-2xl border border-ink/10 bg-surface p-4">
       <p className="text-sm text-ink/70">{t("description")}</p>
       {selected ? <>
         <button type="button" className={buttonClass} onClick={() => { void load(null); toggleRef.current?.focus(); }}>{t("back")}</button>
