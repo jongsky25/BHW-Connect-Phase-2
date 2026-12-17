@@ -59,7 +59,7 @@ export function ThreadForm({ categories }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4 rounded-md border border-ink/10 p-4">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4 rounded-2xl border border-ink/10 bg-surface p-5 sm:p-6">
       <fieldset disabled={isPreview} className="contents">
       <Field label={t("categoryLabel")} htmlFor="forum-thread-category">
         <select
@@ -116,7 +116,7 @@ export function ThreadForm({ categories }: Props) {
       <button
         type="submit"
         disabled={loading || !categoryId || isPreview}
-        className="self-start rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary disabled:opacity-60"
+        className="min-h-12 self-start rounded-xl bg-primary px-6 font-semibold text-on-primary disabled:opacity-60"
       >
         {loading ? t("posting") : t("postThreadAction")}
       </button>

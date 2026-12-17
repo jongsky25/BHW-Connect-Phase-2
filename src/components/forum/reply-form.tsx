@@ -46,8 +46,8 @@ export function ReplyForm({ threadId }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <label htmlFor="forum-reply-body" className="text-sm font-medium text-ink">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-3 rounded-2xl border border-ink/10 bg-surface p-4 sm:p-5">
+      <label htmlFor="forum-reply-body" className="font-semibold text-ink">
         {t("replyLabel")}
       </label>
       <textarea
@@ -66,7 +66,7 @@ export function ReplyForm({ threadId }: Props) {
       <button
         type="submit"
         disabled={loading || isPreview}
-        className="self-start rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary disabled:opacity-60"
+        className="min-h-11 self-end rounded-xl bg-primary px-5 font-semibold text-on-primary disabled:opacity-60"
       >
         {loading ? t("posting") : t("postReplyAction")}
       </button>
