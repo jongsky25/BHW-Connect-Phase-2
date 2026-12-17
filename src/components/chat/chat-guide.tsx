@@ -2,8 +2,8 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState, type FormEvent } from "react";
-import { EmptyState } from "@/components/empty-state";
 import { ChatHistory } from "@/components/chat/chat-history";
+import { NavIcon } from "@/components/nav/nav-icon";
 import { PreviewNote } from "@/components/preview/preview-note";
 import { usePreview } from "@/components/preview/preview-provider";
 import { normalizeText } from "@/lib/chat/normalize";
@@ -79,6 +79,16 @@ type ChatTranslations = ReturnType<typeof useTranslations>;
 function pick(locale: string, fil: string, en: string): string {
   return locale === "en" ? en : fil;
 }
+
+// Starter questions on the empty screen. Each is an exact published KB
+// question (hhp-ncd module 3 and 1, philhealth-gabay modules 1 and 2), so
+// a tap asks something the Chat Guide can answer. Fixed: no query to list them.
+const SUGGESTIONS: { fil: string; en: string }[] = [
+  { en: "How long should the person rest before I take their blood pressure?", fil: "Gaano katagal dapat magpahinga ang tao bago sukatin ang presyon?" },
+  { en: "What is PhilHealth YAKAP?", fil: "Ano ang PhilHealth YAKAP?" },
+  { en: "What is PhilPEN and how does it relate to my work as a BHW?", fil: "Ano ang PhilPEN at ano ang kaugnayan nito sa trabaho ko bilang BHW?" },
+  { en: "How do I obtain medicine through GAMOT?", fil: "Paano kukuha ng gamot sa PhilHealth GAMOT?" },
+];
 
 export function ChatGuide() {
   const t = useTranslations("chat");
@@ -193,15 +203,30 @@ export function ChatGuide() {
   }
 
   return (
-    <div className="mt-4 flex flex-1 flex-col gap-4">
-      <p className="rounded-md border border-ink/10 bg-ink/5 px-3 py-2 text-sm text-ink/80">
-        {t("disclaimer")}
-      </p>
+    <div className="mt-3 flex flex-1 flex-col">
+      <div className="flex flex-col gap-3 border-b border-ink/10 pb-3">
+        <p className="flex items-start gap-2 text-sm text-ink/75">
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" />
+          </svg>
+          <span>{t("disclaimer")}</span>
+        </p>
+        <ChatHistory />
+      </div>
 
-      <ChatHistory />
-
-      <div role="log" aria-live="polite" aria-relevant="additions" className="flex flex-1 flex-col gap-4">
-        {exchanges.length === 0 ? <EmptyState message={t("emptyState")} /> : null}
+      <div role="log" aria-live="polite" aria-relevant="additions" className="flex flex-1 flex-col gap-5 py-5">
+        {exchanges.length === 0 ? (
+          <div className="flex flex-col items-center gap-4 py-4 text-center">
+            <span aria-hidden="true" className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-on-primary">
+              <NavIcon id="chat" className="h-7 w-7" />
+            </span>
+            <div className="flex flex-col gap-1">
+              <p className="text-xl font-bold text-ink">{t("startHeading")}</p>
+              <p className="text-ink/80">{t("startHint")}</p>
+            </div>
+            <Suggestions locale={locale} label={t("suggestionsLabel")} disabled={isPreview || sending} onAsk={ask} />
+          </div>
+        ) : null}
         {exchanges.map((exchange) => (
           <ExchangeBubbles
             key={exchange.key}
@@ -215,11 +240,14 @@ export function ChatGuide() {
         ))}
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-2" noValidate>
-        <label htmlFor="chat-question" className="text-sm font-medium text-ink">
+      {/* Pinned like a messaging app: above the phone tab bar, at the bottom
+          of the window on larger screens. */}
+      <form onSubmit={handleSubmit} noValidate
+        className="sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom))] -mx-4 border-t border-ink/10 bg-canvas px-4 py-3 sm:-mx-6 sm:px-6 md:bottom-0">
+        <label htmlFor="chat-question" className="sr-only">
           {t("inputLabel")}
         </label>
-        <div className="flex gap-2">
+        <div className="flex gap-2 rounded-2xl border-2 border-ink/15 bg-surface p-1.5 focus-within:border-secondary">
           <input
             id="chat-question"
             name="question"
@@ -229,19 +257,42 @@ export function ChatGuide() {
             onChange={(event) => setInput(event.target.value)}
             placeholder={t("inputPlaceholder")}
             disabled={isPreview}
-            className="min-h-[48px] min-w-0 flex-1 rounded-md border border-ink/20 bg-canvas px-3 py-2 text-ink outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30 disabled:opacity-60"
+            className="min-h-11 min-w-0 flex-1 bg-transparent px-2 text-base text-ink outline-none disabled:opacity-60"
           />
           <button
             type="submit"
             disabled={sending || !input.trim() || isPreview}
-            className="min-h-[48px] min-w-[96px] rounded-md bg-primary px-6 py-3 font-medium text-on-primary transition-opacity disabled:opacity-60"
+            className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl bg-primary px-3 font-semibold text-on-primary transition-opacity disabled:opacity-60 sm:px-5"
           >
-            {sending ? t("sending") : t("send")}
+            <span className="sr-only sm:not-sr-only">{sending ? t("sending") : t("send")}</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
           </button>
         </div>
         {isPreview ? <PreviewNote /> : null}
       </form>
     </div>
+  );
+}
+
+function Suggestions({ locale, label, disabled, onAsk }: {
+  locale: string; label: string; disabled: boolean; onAsk: (question: string) => void;
+}) {
+  return (
+    <ul aria-label={label} className="flex w-full flex-col gap-2 text-left sm:grid sm:grid-cols-2">
+      {SUGGESTIONS.map((suggestion) => {
+        const question = pick(locale, suggestion.fil, suggestion.en);
+        return (
+          <li key={suggestion.en}>
+            <button type="button" onClick={() => onAsk(question)} disabled={disabled}
+              className="h-full min-h-12 w-full rounded-2xl border border-ink/10 bg-surface px-4 py-3 text-left font-medium text-ink hover:border-ink/25 disabled:opacity-60">
+              {question}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -262,13 +313,13 @@ function ExchangeBubbles({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <div className="ml-auto max-w-[85%] rounded-lg rounded-br-none bg-primary px-4 py-2 text-on-primary">
+      <div className="ml-auto max-w-[85%] break-words rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-on-primary">
         {exchange.question}
       </div>
 
       {exchange.status === "loading" ? (
         <div
-          className="mr-auto max-w-[85%] rounded-lg rounded-bl-none border border-ink/10 bg-canvas px-4 py-3 text-ink/70"
+          className="mr-auto max-w-[85%] rounded-2xl rounded-tl-md border border-ink/10 bg-surface px-4 py-3 leading-relaxed text-ink/70"
           aria-hidden="true"
         >
           &hellip;
@@ -315,7 +366,7 @@ function AnswerBubble({
 }) {
   if (result.type === "no_answer") {
     return (
-      <div className="mr-auto max-w-[85%] rounded-lg rounded-bl-none border border-ink/10 bg-canvas px-4 py-3 text-ink">
+      <div className="mr-auto max-w-[85%] rounded-2xl rounded-tl-md border border-ink/10 bg-surface px-4 py-3 leading-relaxed text-ink">
         {t("noAnswerMessage")}
       </div>
     );
@@ -325,7 +376,7 @@ function AnswerBubble({
   // are resolved server-side by index, so this is a selection, not a re-ask.
   if (result.type === "clarify") {
     return (
-      <div className="mr-auto flex max-w-[85%] flex-col gap-2 rounded-lg rounded-bl-none border border-ink/10 bg-canvas px-4 py-3">
+      <div className="mr-auto flex max-w-[85%] flex-col gap-2 rounded-2xl rounded-tl-md border border-ink/10 bg-surface px-4 py-3">
         <p className="font-medium text-ink">
           {pick(locale, result.clarifier.question_fil, result.clarifier.question_en)}
         </p>
@@ -338,7 +389,7 @@ function AnswerBubble({
                 key={`${result.clarifier.id}-${index}`}
                 type="button"
                 onClick={() => onSelectClarifierOption(result.clarifier.id, index, label)}
-                className="min-h-[44px] rounded-md border border-ink/20 px-3 py-2 text-left text-sm text-ink hover:bg-ink/5"
+                className="min-h-[44px] rounded-2xl border border-secondary/50 bg-surface px-4 py-2 text-left text-sm font-medium text-ink hover:bg-secondary/5"
               >
                 {label}
               </button>
@@ -362,8 +413,8 @@ function AnswerBubble({
         <div
           className={
             flagged
-              ? "rounded-lg rounded-bl-none border-2 border-danger bg-canvas px-4 py-3 text-ink"
-              : "rounded-lg rounded-bl-none border border-ink/10 bg-canvas px-4 py-3 text-ink"
+              ? "rounded-2xl rounded-tl-md border-2 border-danger bg-surface px-4 py-3 leading-relaxed text-ink"
+              : "rounded-2xl rounded-tl-md border border-ink/10 bg-surface px-4 py-3 leading-relaxed text-ink"
           }
         >
           {pick(locale, result.text_fil, result.text_en)}
@@ -372,13 +423,13 @@ function AnswerBubble({
         <FeedbackControls exchange={exchange} t={t} onFeedback={onFeedback} />
         {result.related.length > 0 ? (
           <div className="flex flex-col gap-2">
-            <p className="text-sm font-medium text-ink/70">{t("relatedHeading")}</p>
+            <p className="text-sm font-semibold text-ink/80">{t("relatedHeading")}</p>
             {result.related.map((entry) => (
               <button
                 key={entry.id}
                 type="button"
                 onClick={() => onSelectQuestion(pick(locale, entry.question_fil, entry.question_en))}
-                className="min-h-[44px] rounded-md border border-ink/20 px-3 py-2 text-left text-sm text-ink hover:bg-ink/5"
+                className="min-h-[44px] rounded-2xl border border-secondary/50 bg-surface px-4 py-2 text-left text-sm font-medium text-ink hover:bg-secondary/5"
               >
                 {pick(locale, entry.question_fil, entry.question_en)}
               </button>
@@ -391,7 +442,7 @@ function AnswerBubble({
 
   if (result.type === "did_you_mean") {
     return (
-      <div className="mr-auto flex max-w-[85%] flex-col gap-2 rounded-lg rounded-bl-none border border-ink/10 bg-canvas px-4 py-3">
+      <div className="mr-auto flex max-w-[85%] flex-col gap-2 rounded-2xl rounded-tl-md border border-ink/10 bg-surface px-4 py-3">
         <p className="font-medium text-ink">{t("didYouMeanHeading")}</p>
         <div className="flex flex-col gap-2">
           {result.candidates.map((candidate) => (
@@ -399,7 +450,7 @@ function AnswerBubble({
               key={candidate.id}
               type="button"
               onClick={() => onSelectQuestion(pick(locale, candidate.question_fil, candidate.question_en))}
-              className="min-h-[44px] rounded-md border border-ink/20 px-3 py-2 text-left text-sm text-ink hover:bg-ink/5"
+              className="min-h-[44px] rounded-2xl border border-secondary/50 bg-surface px-4 py-2 text-left text-sm font-medium text-ink hover:bg-secondary/5"
             >
               {pick(locale, candidate.question_fil, candidate.question_en)}
             </button>
@@ -415,7 +466,7 @@ function AnswerBubble({
   return (
     <div className="mr-auto flex max-w-[85%] flex-col gap-3">
       {exchange.isFirstAnswer && !urgent ? (
-        <div className="rounded-lg bg-celebration px-4 py-2 text-sm font-medium text-celebration-ink">
+        <div className="rounded-2xl bg-celebration px-4 py-2 text-sm font-medium text-celebration-ink">
           {t("celebrationMessage")}
         </div>
       ) : null}
@@ -432,8 +483,8 @@ function AnswerBubble({
       <div
         className={
           urgent
-            ? "rounded-lg rounded-bl-none border-2 border-danger bg-canvas px-4 py-3 text-ink"
-            : "rounded-lg rounded-bl-none border border-ink/10 bg-canvas px-4 py-3 text-ink"
+            ? "rounded-2xl rounded-tl-md border-2 border-danger bg-surface px-4 py-3 leading-relaxed text-ink"
+            : "rounded-2xl rounded-tl-md border border-ink/10 bg-surface px-4 py-3 leading-relaxed text-ink"
         }
       >
         {pick(locale, result.answer.answer_fil, result.answer.answer_en)}
@@ -443,13 +494,13 @@ function AnswerBubble({
 
       {result.related.length > 0 ? (
         <div className="flex flex-col gap-2">
-          <p className="text-sm font-medium text-ink/70">{t("relatedHeading")}</p>
+          <p className="text-sm font-semibold text-ink/80">{t("relatedHeading")}</p>
           {result.related.map((entry) => (
             <button
               key={entry.id}
               type="button"
               onClick={() => onSelectQuestion(pick(locale, entry.question_fil, entry.question_en))}
-              className="min-h-[44px] rounded-md border border-ink/20 px-3 py-2 text-left text-sm text-ink hover:bg-ink/5"
+              className="min-h-[44px] rounded-2xl border border-secondary/50 bg-surface px-4 py-2 text-left text-sm font-medium text-ink hover:bg-secondary/5"
             >
               {pick(locale, entry.question_fil, entry.question_en)}
             </button>
@@ -479,12 +530,12 @@ function MeasurementAdvice({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="min-h-[44px] rounded-md border border-ink/20 px-3 py-2 text-left text-sm font-medium text-ink hover:bg-ink/5"
+        className="min-h-[44px] rounded-2xl border border-ink/20 bg-surface px-4 py-2 text-left text-sm font-medium text-ink hover:bg-ink/5"
       >
         {t("adviceButton")}
       </button>
       {open ? (
-        <div role="region" aria-label={t("adviceHeading")} className="rounded-lg border border-ink/10 bg-canvas px-4 py-3 text-ink">
+        <div role="region" aria-label={t("adviceHeading")} className="rounded-2xl border border-ink/10 bg-surface px-4 py-3 leading-relaxed text-ink">
           <p className="mb-1 text-sm font-semibold text-ink/70">{t("adviceHeading")}</p>
           {pick(locale, advice.answer_fil, advice.answer_en)}
         </div>
@@ -506,24 +557,15 @@ function FeedbackControls({
     return <p className="text-sm text-ink/70">{t("feedbackThanks")}</p>;
   }
 
+  const pill = "flex min-h-11 items-center justify-center rounded-full border border-ink/20 bg-surface px-4 text-sm font-medium text-ink hover:bg-ink/5";
   return (
-    <div className="flex items-center gap-3">
-      <span className="text-sm text-ink/70">{t("feedbackPrompt")}</span>
-      <button
-        type="button"
-        aria-label={t("feedbackUp")}
-        onClick={() => onFeedback(exchange, "up")}
-        className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-ink/20 text-lg hover:bg-ink/5"
-      >
-        👍
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-sm text-ink/75">{t("feedbackPrompt")}</span>
+      <button type="button" onClick={() => onFeedback(exchange, "up")} className={pill}>
+        {t("feedbackUp")}
       </button>
-      <button
-        type="button"
-        aria-label={t("feedbackDown")}
-        onClick={() => onFeedback(exchange, "down")}
-        className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-ink/20 text-lg hover:bg-ink/5"
-      >
-        👎
+      <button type="button" onClick={() => onFeedback(exchange, "down")} className={pill}>
+        {t("feedbackDown")}
       </button>
     </div>
   );
