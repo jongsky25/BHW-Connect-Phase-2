@@ -1,9 +1,12 @@
-import { kbTopicIdentity, kbTopicTitle } from "@/lib/kb/collections";
+import { kbCollection, kbTopicIdentity, kbTopicTitle } from "@/lib/kb/collections";
+import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { ArticleViewer } from "@/components/kb/article-viewer";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { EmptyState } from "@/components/empty-state";
+import { COLLECTION_STYLE } from "@/components/kb/collection-style";
+import { NavIcon } from "@/components/nav/nav-icon";
 import { withVisible } from "@/lib/content/visibility";
 import { createClient } from "@/lib/supabase/server";
 import { getRequestAppUser, getRequestAuthUser, getRequestFeatureFlags } from "@/lib/supabase/request";
@@ -91,61 +94,88 @@ export default async function KbCategoryPage({ params }: { params: Promise<{ slu
   );
   const isEmpty = entryRows.length === 0 && articleRows.length === 0;
 
+  const style = COLLECTION_STYLE[kbCollection(category.slug).id];
+  const itemClass = `group scroll-mt-24 rounded-2xl border border-ink/10 bg-surface target:border-primary open:border-2 ${style.open}`;
+  const summaryClass = "flex min-h-11 cursor-pointer list-none items-center gap-3 p-4 font-semibold text-ink sm:p-5 sm:text-lg [&::-webkit-details-marker]:hidden";
+  const chevron = <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-ink/60 motion-safe:transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>;
+  const qBadge = <span aria-hidden="true" className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${style.badge}`}>Q</span>;
+
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-10 sm:px-6">
-      <div>
-        <Breadcrumbs
-          items={[
-            { label: tCrumbs("home"), href: "/home" },
-            { label: t("browseHeading"), href: "/kb" },
-            { label: kbTopicTitle(locale === "en" ? category.name_en : category.name_fil) },
-          ]}
-        />
-        <p className="mt-3 text-sm font-medium">{kbTopicIdentity(category.slug, locale)}</p>
-        <h1 className="mt-2 break-words text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-          {kbTopicTitle(locale === "en" ? category.name_en : category.name_fil)}
-        </h1>
+    <div className="mx-auto grid w-full max-w-7xl flex-1 content-start gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:py-10">
+      <div className="flex min-w-0 flex-col gap-6">
+        <div className="flex flex-col items-start gap-3">
+          <Breadcrumbs
+            items={[
+              { label: tCrumbs("home"), href: "/home" },
+              { label: t("browseHeading"), href: "/kb" },
+              { label: kbTopicTitle(locale === "en" ? category.name_en : category.name_fil) },
+            ]}
+          />
+          <p className={`rounded-full border bg-surface px-3 py-1 text-sm font-semibold ${style.chip}`}>{kbTopicIdentity(category.slug, locale)}</p>
+          <h1 className="break-words text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            {kbTopicTitle(locale === "en" ? category.name_en : category.name_fil)}
+          </h1>
+          {entryRows.length > 0 ? <p className="text-sm text-ink/75">{t("questionCount", { count: entryRows.length })}</p> : null}
+        </div>
+
+        {isEmpty ? (
+          <EmptyState message={t("categoryEmpty")} actionLabel={t("tryChatCta")} actionHref="/chat" />
+        ) : (
+          <div className="flex flex-col gap-6">
+            {entryRows.length > 0 ? (
+              <ul className="flex flex-col gap-3">
+                {entryRows.map((entry) => (
+                  <li key={entry.id}>
+                    <details id={`entry-${entry.id}`} className={itemClass}>
+                      <summary className={summaryClass}>
+                        {qBadge}
+                        <span className="min-w-0 flex-1 break-words">{locale === "en" ? entry.question_en : entry.question_fil}</span>
+                        {chevron}
+                      </summary>
+                      <p className="px-4 pb-5 text-base leading-relaxed text-ink/85 sm:pl-[4.25rem] sm:pr-6 sm:text-lg">
+                        {locale === "en" ? entry.answer_en : entry.answer_fil}
+                      </p>
+                    </details>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+
+            {articleRows.length > 0 ? (
+              <ul className="flex flex-col gap-3">
+                {articleRows.map((article) => (
+                  <li key={article.id}>
+                    <details id={`article-${article.id}`} className={itemClass}>
+                      <summary className={summaryClass}>
+                        <span aria-hidden="true" className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${style.badge}`}><NavIcon id="kb" className="h-4 w-4" /></span>
+                        <span className="min-w-0 flex-1 break-words">{locale === "en" ? article.title_en : article.title_fil}</span>
+                        {chevron}
+                      </summary>
+                      <div className="px-4 pb-5 sm:pl-[4.25rem] sm:pr-6 sm:text-lg">
+                        <ArticleViewer content={locale === "en" ? article.body_en : article.body_fil} />
+                      </div>
+                    </details>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        )}
       </div>
 
-      {isEmpty ? (
-        <EmptyState message={t("categoryEmpty")} actionLabel={t("tryChatCta")} actionHref="/chat" />
-      ) : (
-        <div className="flex flex-col gap-6">
-          {entryRows.length > 0 ? (
-            <ul className="flex flex-col gap-2">
-              {entryRows.map((entry) => (
-                <li key={entry.id}>
-                  <details id={`entry-${entry.id}`} className="group scroll-mt-24 rounded-md border border-ink/10 px-4 py-3 target:border-primary">
-                    <summary className="cursor-pointer font-medium text-ink marker:text-secondary">
-                      {locale === "en" ? entry.question_en : entry.question_fil}
-                    </summary>
-                    <p className="mt-2 text-ink/80">
-                      {locale === "en" ? entry.answer_en : entry.answer_fil}
-                    </p>
-                  </details>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-
-          {articleRows.length > 0 ? (
-            <ul className="flex flex-col gap-2">
-              {articleRows.map((article) => (
-                <li key={article.id}>
-                  <details id={`article-${article.id}`} className="group scroll-mt-24 rounded-md border border-ink/10 px-4 py-3 target:border-primary">
-                    <summary className="cursor-pointer font-medium text-ink marker:text-secondary">
-                      {locale === "en" ? article.title_en : article.title_fil}
-                    </summary>
-                    <div className="mt-2">
-                      <ArticleViewer content={locale === "en" ? article.body_en : article.body_fil} />
-                    </div>
-                  </details>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-      )}
+      <aside className="flex flex-col gap-3 lg:sticky lg:top-28 lg:self-start lg:pt-24">
+        <Link prefetch={false} href="/chat"
+          className="flex items-center gap-4 rounded-2xl bg-primary p-5 text-on-primary shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:flex-col lg:items-start">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-on-primary/15"><NavIcon id="chat" /></span>
+          <span className="flex min-w-0 flex-col gap-1">
+            <span className="font-semibold sm:text-lg">{t("stillUnsureTitle")}</span>
+            <span className="text-sm">{t("stillUnsureBody")}</span>
+          </span>
+        </Link>
+        <Link prefetch={false} href="/kb" className="flex min-h-11 items-center rounded-2xl border border-ink/10 bg-surface px-4 py-3 font-medium text-ink hover:border-ink/25">
+          <span aria-hidden="true" className="mr-2">←</span>{t("allTopics")}
+        </Link>
+      </aside>
     </div>
   );
 }
