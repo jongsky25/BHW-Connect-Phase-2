@@ -3,11 +3,14 @@ import { redirect } from "next/navigation";
 import { AnnouncementCard } from "@/components/announcements/announcement-card";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { EmptyState } from "@/components/empty-state";
+import { TimeAgo } from "@/components/forum/forum-meta";
+import { groupAnnouncements, type AnnouncementGroup } from "@/lib/announcements/group";
 import type { Announcement } from "@/lib/announcements/types";
 import { withVisible } from "@/lib/content/visibility";
 import { createClient } from "@/lib/supabase/server";
 import { getRequestAppUser, getRequestAuthUser, getRequestFeatureFlags } from "@/lib/supabase/request";
 
+const FEED_LIMIT = 50;
 export default async function AnnouncementsPage() {
   const supabase = await createClient();
   const flags = await getRequestFeatureFlags();
@@ -39,28 +42,41 @@ export default async function AnnouncementsPage() {
       ),
   )
     .order("created_at", { ascending: false })
+    // Newest first, bounded: the feed must never read every announcement.
+    .limit(FEED_LIMIT)
     .returns<Announcement[]>();
 
   const rows = announcements ?? [];
 
+  const now = new Date().getTime();
+  const headings: Record<AnnouncementGroup, string> = { today: t("groupToday"), week: t("groupWeek"), earlier: t("groupEarlier") };
+
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-10 sm:px-6">
-      <Breadcrumbs items={[{ label: tCrumbs("home"), href: "/home" }, { label: t("heading") }]} />
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{t("heading")}</h1>
-        <p className="mt-1 text-ink/70">{t("intro")}</p>
+    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6 lg:py-10">
+      <div className="flex flex-col gap-2">
+        <Breadcrumbs items={[{ label: tCrumbs("home"), href: "/home" }, { label: t("heading") }]} />
+        <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">{t("heading")}</h1>
+        <p className="text-ink/80 sm:text-lg">{t("intro")}</p>
       </div>
 
       {rows.length === 0 ? (
         <EmptyState message={t("empty")} />
       ) : (
-        <div className="flex flex-col gap-4">
-          {rows.map((announcement) => (
-            <div key={announcement.id} id={`announcement-${announcement.id}`} className="scroll-mt-24">
-              <AnnouncementCard announcement={announcement} locale={locale} />
-            </div>
-          ))}
-        </div>
+        groupAnnouncements(rows, now).map(({ group, rows: groupRows }) => (
+          <section key={group} aria-labelledby={`announcements-${group}`} className="flex flex-col gap-4">
+            <h2 id={`announcements-${group}`} className="text-sm font-bold uppercase tracking-wide text-ink/75">{headings[group]}</h2>
+            {groupRows.map((announcement) => (
+              <div key={announcement.id} id={`announcement-${announcement.id}`} className="scroll-mt-24">
+                <AnnouncementCard
+                  announcement={announcement}
+                  locale={locale}
+                  timeLabel={<TimeAgo iso={announcement.created_at} locale={locale} now={now} />}
+                  isNew={group === "today"}
+                />
+              </div>
+            ))}
+          </section>
+        ))
       )}
     </div>
   );
