@@ -1,0 +1,55 @@
+import {execFileSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
+import {expect, test} from '@playwright/test';
+import {createThrowawayAssessor, getAccessToken, restGet, STABLE_CITY_ADMIN, STABLE_SUPER_ADMIN} from './fixtures/auth';
+import proposal from '../content/assessor/chapter-3-assessment.draft.json';
+import blueprint from '../content/training/chapter3-core-competencies/chapter-blueprint.json';
+
+test('Chapter 3 draft exercises study, threshold, retries and issuance only on disposable Supabase', async ({request}) => {
+  expect(new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).origin).toMatch(/^http:\/\/(127\.0\.0\.1|localhost):54321$/);
+  const token = await getAccessToken(request, STABLE_CITY_ADMIN.username, STABLE_CITY_ADMIN.password);
+  const assessor = await createThrowawayAssessor(request, token, '00000000-0000-0000-0000-000000000004');
+  const [actor] = await restGet(request, token, `users?select=id&username=eq.${assessor.username}`) as Array<{id:string}>;
+  expect(actor.id).toMatch(/^[a-f0-9-]{36}$/);
+  const lessons = blueprint.modules.flatMap((m, position) => m.lessons.map((l, index) => ({position,index,key:l.lesson_key})));
+  const payload = Buffer.from(JSON.stringify({...proposal,lessons})).toString('base64');
+  const sql = readFileSync('e2e/fixtures/chapter3-assessment.sql','utf8')
+    .replaceAll('__ACTOR_ID__',actor.id).replace('__PACKAGE__',payload);
+  const out = execFileSync('docker',['exec','-i','supabase_db_bhw-connect-phase-2','psql','-U','postgres','-d','postgres','-v','ON_ERROR_STOP=1','-At'],
+    {input:sql,encoding:'utf8',timeout:30000});
+  expect(out).toContain('Chapter 3 rehearsal rolled back');
+});
+
+test('the super admin reviews both languages on a phone without publishing', async ({page}) => {
+  await page.goto('/login');
+  await page.getByLabel('Username').fill(STABLE_SUPER_ADMIN.username);
+  await page.getByLabel('Password').fill(STABLE_SUPER_ADMIN.password);
+  await page.getByRole('button',{name:'Mag-login'}).click();
+  await expect(page).toHaveURL('/home',{timeout:10000});
+  await page.setViewportSize({width:360,height:800});
+  await page.goto('/admin/courses/chapter-3-review?unit=10&lang=en');
+  await expect(page.getByRole('heading',{name:'Chapter 3 assessment review'})).toBeVisible();
+  await page.getByText('Check answer and reasoning',{exact:true}).first().click();
+  await expect(page.getByText(proposal.questions[18].reason.en)).toBeVisible();
+  await page.getByRole('link',{name:'Basahin sa Filipino'}).click();
+  await expect(page.getByText(proposal.orientation.cases[9].case.fil)).toBeVisible();
+  await page.getByText('Suriin ang mungkahing marka',{exact:true}).click();
+  await expect(page.getByText(proposal.orientation.cases[9].reason.fil)).toBeVisible();
+  await expect(page.getByRole('link',{name:'3.10',exact:true})).toHaveAttribute('aria-current','page');
+  await expect(page.getByRole('region',{name:'Pagsusuri ng pagsusulit sa Kabanata 3'}).getByRole('button')).toHaveCount(0);
+});
+
+test('ordinary admins cannot retrieve the review content by direct URL', async ({page}) => {
+  await page.goto('/login');
+  await page.getByLabel('Username').fill(STABLE_CITY_ADMIN.username);
+  await page.getByLabel('Password').fill(STABLE_CITY_ADMIN.password);
+  await page.getByRole('button',{name:'Mag-login'}).click();
+  await expect(page).toHaveURL('/home',{timeout:10000});
+  const response = await page.goto('/admin/courses/chapter-3-review?unit=1&lang=en');
+  expect(response).toBeTruthy();
+  const html = await response!.text();
+  expect(html).not.toContain(proposal.questions[0].prompt.en);
+  expect(html).not.toContain(proposal.questions[0].reason.en);
+  expect(html).not.toContain(proposal.orientation.cases[0].reason.en);
+  await expect(page.locator('#chapter3-draft')).toHaveCount(0);
+});
