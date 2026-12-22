@@ -28,7 +28,7 @@ export function ManualLesson({data,modules,lessonId,baseHref,returnHref,locale,r
   const referenceLesson = showManualReference ? data.lessons.find(lesson => lesson.id === lessonId) : undefined;
   return <><TrainingConnectionNotice locale={locale} readOnly={readOnly}/>{chapter2 && <>
     <ReadingSupport locale={locale} entries={[chapter2.term]}/>
-    <ManualReference key={lessonId} locale={locale} reference={{source:manualSource, partialSupport:false, sections:[chapter2.section]}}/>
+    <ManualReference key={lessonId} locale={locale} reference={{source:manualSource, partialSupport:false, sections:chapter2.sections}} topicPages={chapter2.topicPages}/>
   </>}{referenceLesson&&<>
     <Chapter1ReadingSupport key={`words-${lessonId}`} lessonKey={referenceLesson.lesson_key} locale={locale}/>
     <Chapter1ManualReference key={lessonId} lessonKey={referenceLesson.lesson_key} locale={locale}/>
