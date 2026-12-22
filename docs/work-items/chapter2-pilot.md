@@ -17,3 +17,7 @@ The seven subchapters now use the same optional reader. There are 55 bilingual l
 First aid and plant references are explicitly introductory. The course's [first-aid source decisions](../chapter-2-firstaid-review.md) and [plant safeguards](../chapter-2-plants-review.md) exclude obsolete procedures, recipes and doses. These 30 lessons link to the original manual and identify the topic pages separately from the excerpt. The bleeding citation includes PDF page 44 where the passage continues. No new clinical sign-off is asserted.
 
 Recheck with the chapter2-reading tests and scripts/chapter2-reading-browser.mjs. The existing completion, resume, reading tools, lesson feedback and next-lesson navigation remain in use.
+
+## Assessor study and monitoring
+
+On the [Chapter 2 study outline](https://bhw-connect-phase-2.vercel.app/training/8dfe8b88-84ce-4e60-a353-93031eceda59/assessor/chapter-2), open Monitor BHW training and select a subchapter. The existing scoped guide loads its BHW list only on demand. Filters operate on the displayed roster and preserve zero scores. They do not grant write access or certify readiness. The existing roster limit still applies. Guided practice after the diagnostic uses seven fictional scenes with explanation and retry. No simulation choices leave the page or confer credit. Formal orientation remains separate.

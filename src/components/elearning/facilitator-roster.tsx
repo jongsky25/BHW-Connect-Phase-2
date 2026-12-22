@@ -51,6 +51,7 @@ function errorText(lang: Lang, message: string) {
 }
 
 export function FacilitatorRoster({
+  chapter2,
   lang,
   moduleId,
   rows,
@@ -61,6 +62,7 @@ export function FacilitatorRoster({
 }: {
   lang: Lang;
   moduleId: string;
+  chapter2?: boolean;
   rows: RosterRow[];
   indicators: RosterIndicator[];
   observations: CompetencyObservation[];
@@ -69,6 +71,7 @@ export function FacilitatorRoster({
 }) {
   const router = useRouter();
   const latest = latestObservations(observations);
+  const [filter, setFilter] = useState('all');
   const [open, setOpen] = useState<string | null>(null);
   const [indicator, setIndicator] = useState<number>(indicators[0]?.objective_index ?? 0);
   const [level, setLevel] = useState<ObservationLevel | null>(null);
@@ -103,6 +106,7 @@ export function FacilitatorRoster({
   const daysAgo = (at: string) => Math.max(0, Math.floor((now - new Date(at).getTime()) / 86_400_000));
 
   function start(rowId: string, objectiveIndex?: number) {
+    if (chapter2 && objectiveIndex !== undefined) setFilter("all");
     setOpen(open === rowId && objectiveIndex === undefined ? null : rowId);
     setIndicator(objectiveIndex ?? indicators[0]?.objective_index ?? 0);
     setActivityId(""); setLevel(null); setNote(""); setError(null); setSaved(null);
@@ -130,6 +134,17 @@ export function FacilitatorRoster({
     }
   }
 
+  const groups = [
+    {id:'all', label:pick(lang, 'Lahat', 'Everyone'), rows},
+    {id:'lessons', label:pick(lang, 'May kulang na aralin', 'Lessons remaining'), rows:rows.filter(r=>r.lessonsDone < lessonCount)},
+    {id:'post', label:pick(lang, 'Walang naitalang post-test', 'No recorded post-test'), rows:rows.filter(r=>r.posttest === null)},
+    {id:'observe', label:pick(lang, 'Para sa unang obserbasyon', 'First observation due'), rows:ready},
+    {id:'practice', label:pick(lang, 'Kailangang magsanay muli', 'More practice needed'), rows:rows.filter(r=>indicators.some(ind=>{
+      const rating=latest.get(r.id+':'+ind.objective_index);
+      return rating && rating.level!=='kaya_na';
+    }))},
+  ];
+  const visible = chapter2 ? groups.find(g=>g.id===filter)!.rows : rows;
   const current = indicators.find((i) => i.objective_index === indicator);
 
   return (
@@ -175,9 +190,18 @@ export function FacilitatorRoster({
           )}
         </div>
       )}
+      {chapter2 && <div className="space-y-2 rounded-lg border border-ink/20 p-4">
+        <h3 className="font-semibold">{pick(lang,'Subaybayan ang mga BHW','Monitor BHW training')}</h3>
+        <p className="text-sm">{pick(lang,'Para sa bahaging ito ang bilang ng aralin. Para sa buong kabanata ang mga pagsusulit. Maaaring mapabilang sa ilang grupo ang isang tao.','Lesson counts cover this subchapter. Test scores cover the chapter. One person can be in several groups.')}</p>
+        <div className="flex flex-wrap gap-2">{groups.map(g=><button key={g.id} type="button"
+          aria-pressed={filter===g.id} disabled={open!==null || saving}
+          className="min-h-11 rounded-lg border border-ink/30 px-3 py-2 aria-pressed:bg-primary aria-pressed:text-on-primary disabled:opacity-60"
+          onClick={()=>setFilter(g.id)}>{g.label} ({g.rows.length})</button>)}</div>
+        <p role="status">{pick(lang, 'Nakikita sa listahan', 'Showing in list')} {visible.length}/{rows.length}</p>
+      </div>}
       {saved && <p role="status" className="text-sm text-success">{pick(lang, `Naitala ang obserbasyon para kay ${saved}.`, `Observation recorded for ${saved}.`)}</p>}
       <ul className="flex flex-col divide-y divide-ink/10 rounded-md border border-ink/10">
-        {rows.map((row) => (
+        {visible.map((row) => (
           <li key={row.id} className="flex flex-col gap-3 p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>

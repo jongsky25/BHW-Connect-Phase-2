@@ -274,7 +274,7 @@ export default async function TrainingPage({params,searchParams}:{params:Promise
           || Boolean((await db.from('course_test_attempts').select('id').eq('course_id',course.id)
             .eq('bhw_user_id',actor.id).eq('phase','pretest').limit(1)).data?.length);
         content=<>
-          {guide ? <SubchapterFacilitatorGuide lang={loc} moduleId={subchapter.id} objectives={en?subchapter.objectives_en??[]:subchapter.objectives_fil??[]}
+          {guide ? <SubchapterFacilitatorGuide chapter2={program.content_key==='bhw-reference-manual' && chapter.chapter_key==='chapter-2'} lang={loc} moduleId={subchapter.id} objectives={en?subchapter.objectives_en??[]:subchapter.objectives_fil??[]}
             view={guideView} href={moduleHref} slidesContent={lessonCards} {...guide}/> : <>
             {mine && mine.counts.total>0 && <ProgressBar counts={mine.counts} state={mine.state} locale={loc} label={text(`Progreso sa ${title(subchapter)}`,`Progress in ${title(subchapter)}`)}/>}
             {chapter1Intro && hasBaseline && (viewer.isPreview

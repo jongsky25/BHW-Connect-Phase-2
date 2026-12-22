@@ -31,3 +31,20 @@ it.each(['fil', 'en'])('keeps lesson help separate from the complete quotation i
   expect(screen.queryByText(/MATAAS NA KALIDAD/)).toBeNull();
   expect(screen.getByText(locale === 'en' ? term.en : term.fil).closest('blockquote')).toBeNull();
 });
+
+import {Chapter2Practice} from './chapter2-practice';
+
+it.each(['fil','en'])('runs all seven fictional cases in %s without giving credit', locale => {
+  render(<Chapter2Practice locale={locale}/>);
+  fireEvent.click(screen.getByText(/Chapter 2 guided practice|Gabay sa pagsasanay sa Kabanata 2/));
+  const radios = screen.getAllByRole('radio');
+  expect(radios).toHaveLength(14);
+  [1,0,1,1,0,0,1].forEach((correct,i) => {
+    fireEvent.click(radios[2*i+1-correct]);
+    expect(screen.getByText(/Try again\.|Subukan muli\./)).toBeVisible();
+    fireEvent.click(radios[2*i+correct]);
+  });
+  expect(screen.getByText(/7\/7/)).toBeVisible();
+  fireEvent.click(screen.getByRole('button', {name:/Start over|Ulitin/}));
+  expect(screen.getByText(/0\/7/)).toBeVisible();
+});

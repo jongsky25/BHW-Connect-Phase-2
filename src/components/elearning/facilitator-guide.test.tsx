@@ -158,6 +158,18 @@ describe("FacilitatorRoster", () => {
   const indicators = [{ objective_index: 0, observable: "Names the three roles", levels: { kaya_na: "Unprompted", kailangan_practice: "With prompts", hindi_pa: "Needs a demo" } }];
   const rows = [{ id: "b1", name: "Rosa Cruz", unit: "Barangay Uno", lessonsDone: 1, pretest: 60, posttest: null, certified: false }];
 
+  it("filters Chapter 2 follow-up without counting zero scores as missing", () => {
+    const people = [...rows, {...rows[0], id:"b2", name:"Paz", lessonsDone:2, posttest:0}];
+    render(<FacilitatorRoster chapter2 lang="en" moduleId="m1" rows={people} indicators={indicators} observations={[]} lessonCount={2}/>);
+    fireEvent.click(screen.getByRole("button",{name:"No recorded post-test (1)"}));
+    expect(screen.getByText("Rosa Cruz")).toBeVisible();
+    expect(screen.queryByText("Posttest: 0%", {exact:false})).toBeNull();
+    fireEvent.click(screen.getByRole("button",{name:"First observation due (1)"}));
+    expect(screen.getByText("Posttest: 0%", {exact:false})).toBeVisible();
+    expect(screen.queryByText("Rosa Cruz")).toBeNull();
+    expect(state.rpc).not.toHaveBeenCalled();
+  });
+
   it("links a selected eligible activity to the observation RPC", async () => {
     state.rpc.mockResolvedValue({error:null});
     const card=activityCards[0] as FacilitatorActivity;

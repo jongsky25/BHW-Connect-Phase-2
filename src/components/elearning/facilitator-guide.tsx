@@ -80,6 +80,7 @@ export type GuideLesson = {
 export type SubchapterGuideView = "learning" | "competency" | "activities" | "run" | "bhws" | "slides";
 
 export function SubchapterFacilitatorGuide({
+  chapter2,
   lang,
   lessons,
   objectives,
@@ -101,6 +102,7 @@ export function SubchapterFacilitatorGuide({
   roster: RosterRow[];
   observations: CompetencyObservation[];
   moduleId: string;
+  chapter2?: boolean;
   rosterTruncated: boolean;
   deliveries?: CourseSessionDelivery[];
   view: SubchapterGuideView;
@@ -235,7 +237,7 @@ export function SubchapterFacilitatorGuide({
       </Section>}
 
       {view === "bhws" && <Section id="guide-bhws" title={pick(lang, "4. Mga BHW sa iyong lugar", "4. BHWs in your area")} open>
-        <FacilitatorRoster lang={lang} moduleId={moduleId} rows={roster} indicators={rosterIndicators} observations={observations} lessonCount={lessons.length} activities={notes?.activities ?? []} />
+        <FacilitatorRoster chapter2={chapter2} lang={lang} moduleId={moduleId} rows={roster} indicators={rosterIndicators} observations={observations} lessonCount={lessons.length} activities={notes?.activities ?? []} />
         {rosterTruncated && <p className="text-sm text-ink/70">{pick(lang, "Unang 500 BHW lamang ang ipinapakita.", "Showing the first 500 BHWs only.")}</p>}
       </Section>}
       {view === "slides" && <section aria-labelledby="guide-slides" className="rounded-xl border border-ink/15 p-5">
