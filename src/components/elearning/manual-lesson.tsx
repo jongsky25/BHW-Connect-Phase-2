@@ -2,7 +2,7 @@
 
 import {useRouter} from 'next/navigation';
 import {TrainingConnectionNotice} from './training-connection-notice';
-import type {chapter2Reading} from '@/lib/elearning/chapter2-reading';
+import type {ManualSection} from '@/lib/elearning/chapter1-manual-reference';
 import {manualSource} from '@/lib/elearning/chapter1-manual-reference';
 import {Chapter1ManualReference, ManualReference} from './chapter1-manual-reference';
 import {Chapter1ReadingSupport, ReadingSupport} from './chapter1-reading-support';
@@ -14,8 +14,8 @@ import type {LessonNarration} from '@/lib/elearning/reference-narration';
 import type {LessonTranslation} from '@/lib/elearning/lesson-translation';
 import {createClient} from '@/lib/supabase/client';
 
-export function ManualLesson({data,modules,lessonId,baseHref,returnHref,locale,readOnly,lessonNumber,lessonCount,narration,translations,nextLessonHref,initialMode,assessorChapterId,completionMilestone,storyQuestionHandoff,chapter2,showManualReference=false}:{
-  chapter2?: ReturnType<typeof chapter2Reading>;
+export function ManualLesson({data,modules,lessonId,baseHref,returnHref,locale,readOnly,lessonNumber,lessonCount,narration,translations,nextLessonHref,initialMode,assessorChapterId,completionMilestone,storyQuestionHandoff,reading,showManualReference=false}:{
+  reading?: {term: {label: string; en: string; fil: string}; sections: ManualSection[]; topicPages?: number[]};
   showManualReference?:boolean;
   assessorChapterId?:string;
   storyQuestionHandoff?:boolean;
@@ -26,9 +26,9 @@ export function ManualLesson({data,modules,lessonId,baseHref,returnHref,locale,r
 }) {
   const router=useRouter();
   const referenceLesson = showManualReference ? data.lessons.find(lesson => lesson.id === lessonId) : undefined;
-  return <><TrainingConnectionNotice locale={locale} readOnly={readOnly}/>{chapter2 && <>
-    <ReadingSupport locale={locale} entries={[chapter2.term]}/>
-    <ManualReference key={lessonId} locale={locale} reference={{source:manualSource, partialSupport:false, sections:chapter2.sections}} topicPages={chapter2.topicPages}/>
+  return <><TrainingConnectionNotice locale={locale} readOnly={readOnly}/>{reading && <>
+    <ReadingSupport key={lessonId} locale={locale} entries={[reading.term]}/>
+    <ManualReference key={lessonId} locale={locale} reference={{source:manualSource, partialSupport:false, sections:reading.sections}} topicPages={reading.topicPages}/>
   </>}{referenceLesson&&<>
     <Chapter1ReadingSupport key={`words-${lessonId}`} lessonKey={referenceLesson.lesson_key} locale={locale}/>
     <Chapter1ManualReference key={lessonId} lessonKey={referenceLesson.lesson_key} locale={locale}/>

@@ -8,6 +8,7 @@ import {getLocale} from 'next-intl/server';
 import {notFound,redirect} from 'next/navigation';
 import {Breadcrumbs} from '@/components/breadcrumbs';
 import {LessonAssetFigure} from '@/components/elearning/lesson-asset-figure';
+import {chapter3Reading} from '@/lib/elearning/chapter3-reading';
 import {chapter2Reading} from '@/lib/elearning/chapter2-reading';
 import {ManualLesson} from '@/components/elearning/manual-lesson';
 import {ChapterTestInsights,LessonFacilitatorGuide,SubchapterFacilitatorGuide,type SubchapterGuideView} from '@/components/elearning/facilitator-guide';
@@ -382,7 +383,9 @@ export default async function TrainingPage({params,searchParams}:{params:Promise
             </section>}
             <LessonFacilitatorGuide lang={loc} activities={lessonActivities(activityNotes.data?.activities??[],lesson.lesson_key)} notesMarkdown={notes?(en?notes.notes_en:notes.notes_fil):null}
               indicators={notes?.observation_indicators??[]} objectives={(en?lesson.objectives_en:lesson.objectives_fil)??[]}/>
-          </> : <ManualLesson chapter2={program.content_key==='bhw-reference-manual' && chapter.chapter_key==='chapter-2'?chapter2Reading(lesson.lesson_key):undefined} showManualReference={program.content_key==='bhw-reference-manual' && chapter.chapter_key==='chapter-1'} storyQuestionHandoff={program.content_key==='bhw-reference-manual' && chapter.chapter_key==='chapter-1'} data={{title_fil:program.title_fil,title_en:program.title_en,chapters:[],lessons:[{...lesson,revision}],completed:completed??[],resumes:resumeResult.data??[]}}
+          </> : <ManualLesson reading={program.content_key!=='bhw-reference-manual' ? undefined
+            : chapter.chapter_key==='chapter-2' ? chapter2Reading(lesson.lesson_key)
+            : chapter.chapter_key==='chapter-3' ? chapter3Reading(lesson.lesson_key) : undefined} showManualReference={program.content_key==='bhw-reference-manual' && chapter.chapter_key==='chapter-1'} storyQuestionHandoff={program.content_key==='bhw-reference-manual' && chapter.chapter_key==='chapter-1'} data={{title_fil:program.title_fil,title_en:program.title_en,chapters:[],lessons:[{...lesson,revision}],completed:completed??[],resumes:resumeResult.data??[]}}
           modules={[subchapter as CourseModule]} lessonId={lesson.id} baseHref={moduleHref} locale={en?'en':'fil'} readOnly={readOnly} lessonNumber={lessonIndex+1} lessonCount={own.length}
           returnHref={chapter1Flow?`${moduleHref}/${lesson.id}?view=run${context}`:facilitator?`${moduleHref}?view=slides`:undefined}
           initialMode={facilitator && mode==='slides'?'slides':undefined}
