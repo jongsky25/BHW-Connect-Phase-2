@@ -53,8 +53,10 @@ project settings (for the running app) and GitHub Actions repo secrets
 | `SENTRY_ORG` / `SENTRY_PROJECT` / `SENTRY_AUTH_TOKEN` | not needed | optional — enables source-map upload |
 | `SUPABASE_DB_URL` | not needed | required for `backup.yml` |
 | `SUPABASE_SERVICE_ROLE_KEY` | not needed (never expose to the app) | required for `retention-purge.yml` |
-| `GEMINI_API_KEY` | optional — unset means external AI is unavailable and features fall back to their rule-based baseline | required for `ci.yml`'s E2E job — the seed turns `ai_external`/`ai_gap_draft` on, as on the pilot, so `e2e/ai-gap-draft.spec.ts` makes a real provider call each run (small quota cost) |
-| `GEMINI_MODEL` | optional — defaults to `gemini-3.6-flash`. **Set this when the provider retires a model**: a shut-down model returns 404 on every call, and this is the switch that fixes it without a deploy. `gemini-2.0-flash` was shut down 2026-06-01 | optional (E2E job; same default) |
+| `GEMINI_DRAFT_ENABLED` | Defaults to off. Set to `1` only with a working replacement credential and approved external drafting. Manual KB authoring remains available. | Playwright uses a local provider response on the disposable server. |
+| `GEMINI_API_KEY` | Optional server credential. Ignored while drafting is paused. | No external credential required. To test a real provider later, explicitly set `E2E_LIVE_GEMINI=1` for a local Playwright run against disposable Supabase with a valid key. |
+| `GEMINI_MODEL` | Optional provider model override. | The offline test uses a fixed model name. |
+
 
 ## Databases
 

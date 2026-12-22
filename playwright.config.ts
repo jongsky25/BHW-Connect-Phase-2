@@ -22,6 +22,10 @@ assertPilotAllowed(process.env.NEXT_PUBLIC_SUPABASE_URL, "E2E NEXT_PUBLIC_SUPABA
 const pinnedChromium = "/opt/pw-browsers/chromium";
 const chromiumExecutablePath = existsSync(pinnedChromium) ? pinnedChromium : undefined;
 
+// Only a deliberate local integration run may spend provider quota.
+const liveDraft = !process.env.CI && process.env.E2E_LIVE_GEMINI === "1";
+const start = liveDraft ? "npm run start" : "node --import ./e2e/fixtures/draft-provider.mjs ./node_modules/next/dist/bin/next start";
+
 export default defineConfig({
   testDir: "./e2e",
   // Every spec shares one Supabase database: global feature flags that specs
@@ -54,9 +58,12 @@ export default defineConfig({
   webServer: {
     // CI builds once (see .github/workflows/ci.yml) and reuses it here and
     // for the Lighthouse budget check; locally, build on demand.
-    command: process.env.CI ? "npm run start" : "npm run build && npm run start",
+    command: process.env.CI ? start : `npm run build && ${start}`,
+    env: liveDraft ? { GEMINI_DRAFT_ENABLED: "1" } : {
+      GEMINI_DRAFT_ENABLED: "1", GEMINI_API_KEY: "playwright-only", GEMINI_MODEL: "playwright-draft",
+    },
     url: "http://localhost:3000",
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 120_000,
   },
   projects: [

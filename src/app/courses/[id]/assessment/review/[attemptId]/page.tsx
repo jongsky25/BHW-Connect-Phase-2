@@ -1,4 +1,6 @@
-import { Chapter1ManualReference } from "@/components/elearning/chapter1-manual-reference";
+import { chapter2Reading } from "@/lib/elearning/chapter2-reading";
+import { manualSource } from "@/lib/elearning/chapter1-manual-reference";
+import { Chapter1ManualReference, ManualReference } from "@/components/elearning/chapter1-manual-reference";
 import { chapter1ManualReference } from "@/lib/elearning/chapter1-manual-reference";
 import Link from "next/link";
 import { getLocale } from "next-intl/server";
@@ -13,7 +15,7 @@ type Item = { item_id: string; slot: string; stem: Text; rationale: Text;
   options: { id: string; label: Text; distractor_rationale?: Text | null }[] };
 type Review = { score_percent: number; form_id: string; release_id: string;
   items: Item[]; responses: { item_id: string; kind: "choice" | "unknown"; option_id: string | null }[] };
-type LegacyReview = { generation: "legacy" | "legacy_assessor"; score_percent: number; form_membership_known: boolean;
+type LegacyReview = { chapter_id?: string; generation: "legacy" | "legacy_assessor"; score_percent: number; form_membership_known: boolean;
   entries: { question_id: string | null; status: string; prompt_fil: string | null; prompt_en: string | null;
     options: Text[] | null; selected_option_index: number | null; correct_option_index: number | null;
     matches_stored_key: boolean | null }[] };
@@ -25,15 +27,17 @@ export default async function Chapter1PostReviewPage({ params, searchParams }: {
   const { id, attemptId } = await params;
   const viewer = await getViewer();
   if (!viewer.appUser || viewer.appUser.status !== "active") redirect("/login");
-  if (viewer.role !== "bhw" && viewer.role !== "assessor") notFound();
+  if (viewer.isPreview || (viewer.role !== "bhw" && viewer.role !== "assessor")) notFound();
   const db = await createClient();
   const [{ data: mapping }, { data, error }, locale] = await Promise.all([
-    db.from("training_program_chapters").select("program_id,chapter_key")
-      .eq("course_id", id).eq("chapter_key", "chapter-1").maybeSingle(),
+    db.from("training_program_chapters").select("id,program_id,chapter_key")
+      .eq("course_id", id).in("chapter_key", ["chapter-1", "chapter-2"]).maybeSingle(),
     db.rpc("rpc_learner_assessment_review", { p_final_attempt_id: attemptId }),
     getLocale(),
   ]);
   if (!mapping) notFound();
+  const chapter2 = mapping.chapter_key === "chapter-2";
+  if (chapter2 && data && !error) notFound();
   const legacy = (error || !data)
     ? await db.rpc(viewer.role === "assessor" ? "rpc_legacy_assessor_posttest_review" : "rpc_legacy_posttest_review",
       { p_final_attempt_id: attemptId }) : null;
@@ -41,10 +45,23 @@ export default async function Chapter1PostReviewPage({ params, searchParams }: {
   const lang = locale === "en" ? "en" : "fil";
   const copy = (en: string, fil: string) => lang === "en" ? en : fil;
   const chapterHref = viewer.role === "assessor"
-    ? `/training/${mapping.program_id}/assessor/chapter-1`
-    : `/training/${mapping.program_id}/chapter-1`;
+    ? `/training/${mapping.program_id}/assessor/${mapping.chapter_key}`
+    : `/training/${mapping.program_id}/${mapping.chapter_key}`;
   if (legacy?.data) {
     const historical = legacy.data as LegacyReview;
+    if (chapter2) {
+      if (viewer.role === "assessor") {
+        if (!mapping.id || historical.chapter_id !== mapping.id) notFound();
+      } else {
+        const {data: own} = await db.from("course_test_attempts").select("id")
+          .eq("id", attemptId).eq("course_id", id).eq("phase", "posttest")
+          .eq("bhw_user_id", viewer.appUser.id).maybeSingle();
+        if (!own) notFound();
+      }
+    }
+    const explain = chapter2 ? (await import("@/lib/elearning/chapter2-review")).chapter2Explanation : null;
+    const missed = historical.entries.filter(e => e.matches_stored_key === false).length;
+    const filter = chapter2 && (await searchParams)?.view === "needs-review";
     return <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 break-words px-4 py-10 sm:px-6">
       <h1 className="text-2xl font-semibold">{copy("Historical post-test review", "Pagsuri sa dating post-test")}</h1>
       <Link prefetch={false} href="/my-results" className="inline-flex min-h-[44px] items-center underline">{copy("← My test results", "← Aking mga resulta sa pagsusulit")}</Link>
@@ -52,9 +69,19 @@ export default async function Chapter1PostReviewPage({ params, searchParams }: {
       <p className="rounded-md border border-ink/20 p-4">{historical.form_membership_known ? copy(
         "These questions come from your saved post-test form. Your recorded choices and the stored keys are shown below. Authored explanations were not saved for this older form; your stored score is unchanged.",
         "Mula sa naka-save mong post-test form ang mga tanong na ito. Nasa ibaba ang naitala mong mga sagot at ang naka-save na mga tamang sagot. Walang na-save na paliwanag para sa lumang form na ito; hindi nagbago ang naka-save mong iskor.") : copy(
-        "The original served form and scoring membership were not saved. The entries below show recoverable recorded responses and the stored key. Missing entries cannot be counted as wrong, and a key match does not prove that the response contributed to the stored score. Explanations for these historical items are not available yet.",
-        "Hindi naitala ang orihinal na form at kung aling mga tanong ang kasama sa pagmamarka. Ipinapakita sa ibaba ang mga naitalang sagot na mababawi at ang naka-save na tamang sagot. Hindi maaaring ituring na mali ang mga nawawalang tala, at ang pagtugma sa tamang sagot ay hindi patunay na naisama ito sa naka-save na iskor. Wala pang paliwanag para sa mga dating tanong na ito.")}</p>
+        "The original served form and scoring membership were not saved. The entries below show recoverable recorded responses and the stored key. Missing entries cannot be counted as wrong, and a key match does not prove that the response contributed to the stored score. The historical records do not include explanations.",
+        "Hindi naitala ang orihinal na form at kung aling mga tanong ang kasama sa pagmamarka. Ipinapakita sa ibaba ang mga naitalang sagot na mababawi at ang naka-save na tamang sagot. Hindi maaaring ituring na mali ang mga nawawalang tala, at ang pagtugma sa tamang sagot ay hindi patunay na naisama ito sa naka-save na iskor. Walang kasamang paliwanag ang mga dating tala.")}</p>
+      {chapter2 && <>
+        <p>{copy("Study notes below were added later for matching questions. They do not change the original score.", "Idinagdag ang mga paliwanag para sa mga tumutugmang tanong. Hindi nagbabago ang orihinal na iskor.")}</p>
+        <Link prefetch={false} className="inline-block min-h-11 py-2 underline" href={`/courses/${id}/assessment/review/${attemptId}${filter ? "" : "?view=needs-review"}`}>
+          {filter ? copy("Show all responses","Ipakita lahat ng sagot") : copy(`Needs review (${missed})`,`Kailangang balikan (${missed})`)}
+        </Link>
+        {filter && missed === 0 && <p>{copy("No recorded mismatches.", "Walang naitalang hindi tugma.")}</p>}
+      </>}
       <ol className="space-y-4">{historical.entries.map((entry, i) => {
+        if (filter && entry.matches_stored_key !== false) return null;
+        const note = entry.status === "recoverable" ? explain?.(entry.question_id,entry.prompt_en) : null;
+        const reading = note && chapter2Reading(note.key);
         const selected = entry.selected_option_index === null ? null : entry.options?.[entry.selected_option_index];
         const correct = entry.correct_option_index === null ? null : entry.options?.[entry.correct_option_index];
         return <li key={`${entry.question_id ?? "missing"}-${i}`} className="space-y-2 rounded-md border border-ink/15 p-4">
@@ -66,6 +93,10 @@ export default async function Chapter1PostReviewPage({ params, searchParams }: {
           {correct && <p>{copy("Stored key", "Naka-save na tamang sagot")}: {correct[lang]}</p>}
           {entry.matches_stored_key !== null && <p>{entry.matches_stored_key ? copy("Your saved choice matches the stored key.", "Tumutugma ang na-save mong pinili sa naka-save na tamang sagot.") :
             copy("Your saved choice does not match the stored key.", "Hindi tumutugma ang na-save mong pinili sa naka-save na tamang sagot.")}</p>}
+          {note && reading && <>
+            <p className="mt-2"><strong>{copy("Study note", "Paliwanag")}</strong> {note[lang]}</p>
+            <ManualReference locale={lang} reference={{source:manualSource, sections:reading.sections, partialSupport:false}} topicPages={reading.topicPages}/>
+          </>}
         </li>;
       })}</ol>
       <Link prefetch={false} className="underline" href={chapterHref}>{copy("Back to chapter", "Bumalik sa kabanata")}</Link>

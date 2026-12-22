@@ -1,5 +1,6 @@
 "use client";
 
+import {Chapter2Submission} from "./chapter2-submission";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -58,6 +59,7 @@ export function TestScores({
 }
 
 type TestFormProps = {
+  chapter2?: boolean;
   courseId: string;
   phase: TestPhase;
   sessionId: string | null;
@@ -94,6 +96,7 @@ export function TestQuestionFields({questions, locale, answers, onAnswer, disabl
 }
 
 export function TestForm({
+  chapter2,
   courseId,
   phase,
   sessionId,
@@ -172,9 +175,10 @@ export function TestForm({
         </p>
       </div>
 
+      {chapter2 && !isPreview && <Chapter2Submission locale={locale} answered={Object.keys(answers).length} total={questions.length} busy={loading}/>}
       <TestQuestionFields questions={questions} locale={locale} answers={answers}
         onAnswer={(id, option) => setAnswers(prev => ({...prev, [id]: option}))}
-        disabled={isPreview} namePrefix={`test-${phase}`} />
+        disabled={isPreview || loading} namePrefix={`test-${phase}`} />
 
       {error ? (
         <p role="alert" className="text-sm text-danger">

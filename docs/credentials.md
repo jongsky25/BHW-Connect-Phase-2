@@ -94,8 +94,11 @@ would otherwise still reach the pilot (see `docs/deploy-runbook.md`
 "Pilot secrets"). `E2E_SUPABASE_URL`/`E2E_SUPABASE_ANON_KEY` are no longer
 read.
 
-**Vercel** — `GEMINI_API_KEY` and `GEMINI_MODEL`. Read at request time by the
-running app, so neither GitHub nor the Claude environment is any use to them.
+**Vercel** — External drafting is paused by default, even if a cancelled key
+remains configured. To restore it later, configure a valid `GEMINI_API_KEY`,
+verify `GEMINI_MODEL` and explicitly set `GEMINI_DRAFT_ENABLED=1`. Existing
+feature permissions still apply. The Playwright suite uses a synthetic provider
+response on its own local server and requires no external credential.
 
 ## 3. The load no longer needs a password anywhere near a session
 

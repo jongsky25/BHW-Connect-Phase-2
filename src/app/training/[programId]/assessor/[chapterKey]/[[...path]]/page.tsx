@@ -16,6 +16,8 @@ import {chapter1BriefingIdentity} from '@/lib/assessor/briefing';
 import {loadBriefingState} from '@/lib/assessor/load-briefing';
 import {preparationQualification} from '@/lib/assessor/preparation-checklist';
 import {AssessorPreparationChecklist} from '@/components/elearning/assessor-preparation-checklist';
+import {Chapter2Practice} from '@/components/elearning/chapter2-practice';
+import {chapter2Reading} from '@/lib/elearning/chapter2-reading';
 import {ManualLesson} from '@/components/elearning/manual-lesson';
 import {AssessorExam} from '@/components/elearning/assessor-exam';
 import {Chapter1Assessment} from '@/components/elearning/chapter1-assessment';
@@ -133,7 +135,7 @@ export default async function AssessorStudyPage({params}:{params:Promise<{progra
     const available=study.entries.flatMap(e=>e.lesson?[e.lesson]:[]);
     const index=available.findIndex(l=>l.id===lesson.id);
     const next=available[index+1];
-    reader=<ManualLesson showManualReference={chapterKey==='chapter-1'} storyQuestionHandoff={chapterKey==='chapter-1'} data={{title_fil:program.title_fil,title_en:program.title_en,chapters:[],lessons:[{...lesson,revision}],...studyReaderData(chapter.id,(completed??[]).filter(c=>c.lesson_id===lesson.id),(resumes??[]).filter(r=>r.lesson_id===lesson.id))}}
+    reader=<ManualLesson chapter2={chapterKey==='chapter-2'?chapter2Reading(lesson.lesson_key):undefined} showManualReference={chapterKey==='chapter-1'} storyQuestionHandoff={chapterKey==='chapter-1'} data={{title_fil:program.title_fil,title_en:program.title_en,chapters:[],lessons:[{...lesson,revision}],...studyReaderData(chapter.id,(completed??[]).filter(c=>c.lesson_id===lesson.id),(resumes??[]).filter(r=>r.lesson_id===lesson.id))}}
       modules={[subchapter as CourseModule]} lessonId={lesson.id} baseHref={`${base}/${subchapter.id}`} returnHref={`${base}/${subchapter.id}`}
       locale={en?'en':'fil'} readOnly={false} assessorChapterId={chapter.id} lessonNumber={study.entries.findIndex(e=>e.lesson?.id===lesson.id)+1} lessonCount={study.total}
       nextLessonHref={next?href(next):undefined}
@@ -168,6 +170,14 @@ export default async function AssessorStudyPage({params}:{params:Promise<{progra
     {majorIntro&&<Chapter1MajorIntroduction intro={majorIntro} courseId={chapter.course_id}
       learnerId={viewer.appUser.id} language={en?'en':'fil'}/>}
     <Link prefetch={false} className="self-start rounded border border-primary px-4 py-3 font-medium text-primary" href={`/training/${programId}/assessor/qualifications`}>{text('Aking mga sertipikasyon','My certifications')}</Link>
+    {chapterKey==='chapter-2' && showPreparation && <>
+      {pretestDone && <Chapter2Practice locale={locale}/>}
+      <details className="rounded-xl border border-ink/20 p-4">
+        <summary className="cursor-pointer py-3 font-semibold">{text('Subaybayan ang mga BHW','Monitor BHW training')}</summary>
+        <p>{text('Pumili ng bahagi para makita ang progreso at mga obserbasyon sa iyong sakop.','Choose a subchapter to check progress and observations in your area.')}</p>
+        <ul>{modules?.map(m=><li key={m.id}><Link prefetch={false} className="inline-block min-h-11 py-3 underline" href={`/training/${programId}/chapter-2/${m.id}?view=bhws`}>{title(m)}</Link></li>)}</ul>
+      </details>
+    </>}
     {!examPage && <AssessorStudyProgressLink chapterHref={base} locale={locale}/>}
     {!examPage && pretestDone && <AssessorRefresherLink chapterHref={base} locale={locale}/>}
     {chapterKey==='chapter-1' && <Link prefetch={false} className="self-start rounded border border-primary px-4 py-3 font-medium text-primary" href={`/training/${programId}/assessor/workspace`}>{text('Working area ng Kabanata 1','Chapter 1 working area')}</Link>}

@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runAiCall } from "./server";
 import { DataClassificationError } from "./types";
 
@@ -69,6 +69,19 @@ afterEach(() => {
 });
 
 describe("runAiCall", () => {
+  beforeEach(() => { vi.stubEnv("GEMINI_DRAFT_ENABLED", "1"); });
+
+  it("ignores a retained key while external drafting is paused", async () => {
+    vi.stubEnv("GEMINI_DRAFT_ENABLED", undefined);
+    vi.stubEnv("GEMINI_API_KEY", "cancelled");
+    const {client, calls} = stubClient();
+    stubFetch(calls);
+    expect(await runAiCall(client, {classification:"admin_cleared", prompt:"q"}, "gap_draft"))
+      .toEqual({ok:false, reason:"no_api_key"});
+    expect(calls.fetches).toHaveLength(0);
+    expect(calls.rpc).toHaveLength(0);
+  });
+
   it("wires the whole chain: budget, redaction, transport, and the usage record", async () => {
     vi.stubEnv("GEMINI_API_KEY", "test-key");
     const { client, calls } = stubClient();

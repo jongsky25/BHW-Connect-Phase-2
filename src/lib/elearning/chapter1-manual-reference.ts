@@ -2,6 +2,7 @@ import content from '../../../content/training/day1-basic-competencies/manual-re
 
 export type ManualBlock =
   | {kind: 'paragraph' | 'heading'; text: string}
+  | {kind: 'figure'; src: string; caption: string; sha256: string}
   | {kind: 'list'; ordered: boolean; items: string[]}
   | {kind: 'table'; caption: string; headers: string[]; rows: string[][];
       figure: {src: string; sha256: string; width: number; height: number; pdfPage: number}};
@@ -15,6 +16,7 @@ type ManualContent = {
   sections: ManualSection[];
 };
 const manual = content as ManualContent;
+export const manualSource = manual.source;
 
 // Only explicit Chapter 1 callers enable this. No query, publication or progress write.
 export function chapter1ManualReference(lessonKey: string) {

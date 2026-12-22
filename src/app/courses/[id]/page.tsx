@@ -158,6 +158,8 @@ export default async function CourseDetailPage({
   // revision (both languages' read_sections and slides), the SVG visuals and
   // audio timings — then serializing them all to the client — was pure egress.
   const assessmentOnly = Boolean(manualHref);
+  const chapter2 = assessmentOnly && mapping?.chapter_key === 'chapter-2';
+  const chapterNumber = chapter2 ? 'II' : 'I';
   const loadReference = async (): Promise<ReferenceData | undefined> => {
     if(!program || !moduleIds.length)return undefined;
     if(assessmentOnly){
@@ -256,12 +258,12 @@ export default async function CourseDetailPage({
         items={[
           { label: tCrumbs("home"), href: "/home" },
           { label: tCourses("heading"), href: "/courses" },
-          ...(manualHref ? [{label: locale === "en" ? "Chapter I" : "Kabanata I", href:manualHref},{label:locale === "en" ? "Assessment" : "Pagtatasa"}] : [{ label: locale === "en" ? course.title_en : course.title_fil }]),
+          ...(manualHref ? [{label: locale === "en" ? `Chapter ${chapterNumber}` : `Kabanata ${chapterNumber}`, href:manualHref},{label:locale === "en" ? "Assessment" : "Pagtatasa"}] : [{ label: locale === "en" ? course.title_en : course.title_fil }]),
         ]}
       />
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-          {manualHref ? (locale==='en'?'Chapter I assessment':'Pagtatasa sa Kabanata I') : (locale === 'en' ? course.title_en : course.title_fil)}
+          {manualHref ? (locale==='en'?`Chapter ${chapterNumber} assessment`:`Pagtatasa sa Kabanata ${chapterNumber}`) : (locale === 'en' ? course.title_en : course.title_fil)}
         </h1>
         {!manualHref && (locale === "en" ? course.description_en : course.description_fil) ? (
           <p className="mt-1 text-ink/70">
@@ -283,7 +285,7 @@ export default async function CourseDetailPage({
 
       <CourseDetail
         reference={reference}
-        assessmentOnly={assessmentOnly}
+        assessmentOnly={assessmentOnly} chapter2={chapter2}
         courseId={course.id}
         assessmentKind={course.assessment_kind === "gabay_roleplay" ? "gabay_roleplay" : "standard"}
         openingDiagnostic={course.opening_diagnostic ?? []}

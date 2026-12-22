@@ -27,9 +27,7 @@ function anonKey(): string {
 // "the KB grows and the LLM is needed less" — which is the thing the
 // maintainer actually asked for.
 //
-// Runs only when the feature is switched on and a provider key is configured.
-// GEMINI_API_KEY lives in Vercel, not in CI, so this skips rather than fails in
-// an environment that was never meant to spend quota.
+// The disposable server validates a structured provider request locally.
 async function flywheelConfigured(
   request: import("@playwright/test").APIRequestContext,
   adminToken: string,
@@ -66,12 +64,7 @@ async function gapDraftCallCount(
   return rows[0]?.gap_draft_calls ?? 0;
 }
 
-// This spec runs against the pilot project, the one database for this phase
-// (docs/deploy-runbook.md, "One database"), whose KB carries real published
-// content. The entry it publishes is AI-written and unreviewed, so it must not
-// stay visible to BHWs: afterEach sets it back to draft via the same kill
-// switch `npm run kb:unpublish` uses. afterEach gets a fresh request context,
-// so this still runs when the test itself times out.
+// Remove the temporary entry even when a later assertion fails.
 let publishedEntryId: string | undefined;
 
 test.afterEach(async ({ request }) => {
@@ -86,16 +79,13 @@ test("an AI draft becomes a published KB entry, and the next ask is answered wit
   page,
   request,
 }) => {
-  // A BHW round trip, an external provider call, the full KB authoring flow and
-  // a second BHW round trip, all against live remote services.
+  // A BHW round trip, a structured draft request, the full KB authoring flow and
+  // a second BHW round trip, against disposable services.
   test.setTimeout(90_000);
 
   const adminToken = await getAccessToken(request, STABLE_ADMIN.username, STABLE_ADMIN.password);
 
-  test.skip(
-    !(await flywheelConfigured(request, adminToken)),
-    "ai_external and ai_gap_draft must both be on, with GEMINI_API_KEY configured on the deployment",
-  );
+  expect(await flywheelConfigured(request, adminToken)).toBe(true);
 
   // Same per-run marker discipline as dashboard.spec.ts: a static token would
   // let an earlier run's entry start matching a later run's "nonsense".
