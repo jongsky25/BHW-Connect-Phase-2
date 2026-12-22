@@ -1,0 +1,1087 @@
+{
+  "chapter_key": "chapter-3",
+  "status": "draft",
+  "version": "c3-review-1",
+  "passing_percent": 80,
+  "questions": [
+    {
+      "lesson": "3.1.1",
+      "prompt": {
+        "en": "The directory lists a clinic but gives no laboratory hours. What can you tell Nena?",
+        "fil": "Nasa direktoryo ang klinika pero walang oras para sa laboratoryo. Ano ang masasabi mo kay Nena?"
+      },
+      "options": [
+        {
+          "en": "The laboratory follows clinic hours.",
+          "fil": "Pareho ang oras ng laboratoryo at klinika."
+        },
+        {
+          "en": "I can help you confirm the laboratory hours before you travel.",
+          "fil": "Matutulungan kitang tiyakin ang oras ng laboratoryo bago ka bumiyahe."
+        },
+        {
+          "en": "The clinic accepts walk-ins all day.",
+          "fil": "Tumatanggap ang klinika ng walang appointment buong araw."
+        }
+      ],
+      "correct_option_index": 1,
+      "reason": {
+        "en": "A listing confirms a facility exists. Its service hours still need checking.",
+        "fil": "Ang nakalista ay ang pasilidad. Kailangan pang tiyakin ang oras ng partikular na serbisyo."
+      }
+    },
+    {
+      "lesson": "3.1.3",
+      "prompt": {
+        "en": "A resident agrees to a referral. The service and destination are confirmed. What closes the handover?",
+        "fil": "Pumayag sa referral ang residente. Tiyak na ang serbisyo at pupuntahan. Ano pa ang kailangang gawin?"
+      },
+      "options": [
+        {
+          "en": "Give the address and close the record.",
+          "fil": "Ibigay ang address at isara ang tala."
+        },
+        {
+          "en": "Send a copy of the household file to the driver.",
+          "fil": "Ibigay sa drayber ang kopya ng tala ng sambahayan."
+        },
+        {
+          "en": "Confirm the next step with the resident and agree when to check back.",
+          "fil": "Linawin sa residente ang susunod na hakbang at magtakda ng oras ng pagbalik."
+        }
+      ],
+      "correct_option_index": 2,
+      "reason": {
+        "en": "A referral needs an understood next step and a way to check whether the person reached care.",
+        "fil": "Kailangang malinaw ang susunod na hakbang at kung paano malalaman kung nakakuha ng serbisyo ang tao."
+      }
+    },
+    {
+      "lesson": "3.2.2",
+      "prompt": {
+        "en": "A parent says clinic visits are difficult. How do you check your understanding?",
+        "fil": "Mahirap daw pumunta sa klinika ang isang magulang. Paano mo matitiyak na tama ang pagkaunawa mo?"
+      },
+      "options": [
+        {
+          "en": "Ask what gets in the way, then summarise and invite correction.",
+          "fil": "Itanong ang hadlang, ibuod ang sagot at ipatama kung may mali."
+        },
+        {
+          "en": "Explain the attendance rules again.",
+          "fil": "Ipaliwanag muli ang patakaran sa pagdalo."
+        },
+        {
+          "en": "Record transport as the reason for the missed visit.",
+          "fil": "Itala na sasakyan ang dahilan ng pagliban."
+        }
+      ],
+      "correct_option_index": 0,
+      "reason": {
+        "en": "An open question lets the parent identify the actual barrier.",
+        "fil": "Sa bukas na tanong, ang magulang mismo ang makapagsasabi ng hadlang."
+      }
+    },
+    {
+      "lesson": "3.2.4",
+      "prompt": {
+        "en": "A group chat says the health station is closed. The team has no confirmation. What should you share?",
+        "fil": "Sarado raw ang health station ayon sa group chat. Wala pang kumpirmasyon ang pangkat. Ano ang ipababatid mo?"
+      },
+      "options": [
+        {
+          "en": "Share the closure as a precaution.",
+          "fil": "Ibalitang sarado para makaiwas sa abala."
+        },
+        {
+          "en": "Say what is unconfirmed and where to check for an official update.",
+          "fil": "Sabihin kung ano ang hindi pa tiyak at saan makikita ang opisyal na balita."
+        },
+        {
+          "en": "Say the station is open until proven otherwise.",
+          "fil": "Sabihing bukas hanggang may patunay na sarado."
+        }
+      ],
+      "correct_option_index": 1,
+      "reason": {
+        "en": "Both opening and closure are unverified. Give a reliable way to check.",
+        "fil": "Hindi pa tiyak kung bukas o sarado. Ituro ang mapagkakatiwalaang paraan ng pagtiyak."
+      }
+    },
+    {
+      "lesson": "3.3.2",
+      "prompt": {
+        "en": "A mother describes a feeding difficulty beyond your training. What support fits your role?",
+        "fil": "May suliranin sa pagpapasuso na lampas sa iyong pagsasanay. Paano mo matutulungan ang ina?"
+      },
+      "options": [
+        {
+          "en": "Choose a feeding plan from an old leaflet.",
+          "fil": "Pumili ng plano mula sa lumang polyeto."
+        },
+        {
+          "en": "Ask another family to decide for her.",
+          "fil": "Hilinging ibang pamilya ang magpasya para sa kanya."
+        },
+        {
+          "en": "Listen privately and offer to connect her with a trained counsellor.",
+          "fil": "Makinig nang pribado at mag-alok na iugnay siya sa sinanay na tagapayo."
+        }
+      ],
+      "correct_option_index": 2,
+      "reason": {
+        "en": "The mother can describe her needs and receive skilled support without pressure.",
+        "fil": "Maipahahayag ng ina ang kanyang pangangailangan at makakakuha ng angkop na tulong nang walang pamimilit."
+      }
+    },
+    {
+      "lesson": "3.3.6",
+      "prompt": {
+        "en": "A resident asks whether one blood pressure reading means they have hypertension. What is the BHW role?",
+        "fil": "Nagtatanong ang residente kung sapat ang isang sukat ng presyon para masabing may hypertension. Ano ang tungkulin ng BHW?"
+      },
+      "options": [
+        {
+          "en": "Report the reading and help arrange the appropriate professional review.",
+          "fil": "Iulat ang sukat at tumulong na maipatingin ito sa propesyonal."
+        },
+        {
+          "en": "Use the reading alone to confirm a diagnosis.",
+          "fil": "Gamitin ang isang sukat para magbigay ng diagnosis."
+        },
+        {
+          "en": "Discard the reading if the person feels well.",
+          "fil": "Huwag itala ang sukat kung maayos ang pakiramdam ng tao."
+        }
+      ],
+      "correct_option_index": 0,
+      "reason": {
+        "en": "A single reading is information for the health team. Diagnosis belongs to a qualified professional.",
+        "fil": "Impormasyon para sa pangkat ang isang sukat. Ang kwalipikadong propesyonal ang magbibigay ng diagnosis."
+      }
+    },
+    {
+      "lesson": "3.4.3",
+      "prompt": {
+        "en": "A household points out uncovered containers that collect rainwater. What is a useful prevention conversation?",
+        "fil": "May mga lalagyang walang takip na naiipunan ng ulan. Ano ang makabuluhang pag-uusapan para sa pag-iwas?"
+      },
+      "options": [
+        {
+          "en": "Assume a dengue case started there.",
+          "fil": "Ipagpalagay na doon nagsimula ang kaso ng dengue."
+        },
+        {
+          "en": "Discuss a feasible way to remove breeding sites using the current local guide.",
+          "fil": "Pag-usapan ang kayang gawin para alisin ang pamugaran ng lamok ayon sa kasalukuyang lokal na gabay."
+        },
+        {
+          "en": "Limit the discussion to reporting a suspected case.",
+          "fil": "Pag-uulat lamang ng hinihinalang kaso ang pag-usapan."
+        }
+      ],
+      "correct_option_index": 1,
+      "reason": {
+        "en": "Prevention can address an observed hazard without attributing an infection to a household.",
+        "fil": "Maaaring tugunan ang nakitang panganib nang hindi ibinibintang sa sambahayan ang impeksiyon."
+      }
+    },
+    {
+      "lesson": "3.4.4",
+      "prompt": {
+        "en": "A resident reports a bite from a dog that looks healthy. What is the priority?",
+        "fil": "Nakagat ang residente ng asong mukhang malusog. Ano ang uunahin?"
+      },
+      "options": [
+        {
+          "en": "Connect them immediately to the approved bite assessment service.",
+          "fil": "Iugnay agad siya sa aprubadong serbisyo para sa pagsusuri ng kagat."
+        },
+        {
+          "en": "Wait for a change in the animal’s behaviour.",
+          "fil": "Hintaying magbago ang kilos ng hayop."
+        },
+        {
+          "en": "Wait for the next routine household visit.",
+          "fil": "Hintayin ang susunod na regular na pagbisita sa bahay."
+        }
+      ],
+      "correct_option_index": 0,
+      "reason": {
+        "en": "The animal’s appearance cannot rule out exposure. Prompt professional assessment is needed.",
+        "fil": "Hindi matitiyak sa hitsura ng hayop kung may pagkakalantad. Kailangang masuri agad ng propesyonal."
+      }
+    },
+    {
+      "lesson": "3.5.1",
+      "prompt": {
+        "en": "The family’s card and a clinic reminder show different vaccine dates. What will you do?",
+        "fil": "Magkaiba ang petsa ng bakuna sa kard at paalala ng klinika. Ano ang gagawin mo?"
+      },
+      "options": [
+        {
+          "en": "Use the date on an old wall chart.",
+          "fil": "Sundin ang petsa sa lumang tsart."
+        },
+        {
+          "en": "Copy the earlier date into both records.",
+          "fil": "Kopyahin sa dalawang tala ang mas maagang petsa."
+        },
+        {
+          "en": "Ask the vaccination team to reconcile the entries and confirm follow-up.",
+          "fil": "Ipatugma sa pangkat ng bakuna ang mga tala at tiyakin ang susunod na pagbisita."
+        }
+      ],
+      "correct_option_index": 2,
+      "reason": {
+        "en": "Resolve the discrepancy against current records and guidance before confirming the visit.",
+        "fil": "Linawin muna ang pagkakaiba batay sa kasalukuyang tala at gabay bago kumpirmahin ang pagbisita."
+      }
+    },
+    {
+      "lesson": "3.5.2",
+      "prompt": {
+        "en": "A senior asks whether a vaccine will be free tomorrow. What should be verified?",
+        "fil": "Tanong ng isang nakatatanda kung libre ang bakuna bukas. Ano ang dapat tiyakin?"
+      },
+      "options": [
+        {
+          "en": "Only the person’s age.",
+          "fil": "Edad lang ng tao."
+        },
+        {
+          "en": "Current eligibility, availability, schedule and cost with the provider.",
+          "fil": "Kasalukuyang saklaw, suplay, iskedyul at bayad sa tagapagbigay ng serbisyo."
+        },
+        {
+          "en": "What a neighbour paid last year.",
+          "fil": "Halagang ibinayad ng kapitbahay noong nakaraang taon."
+        }
+      ],
+      "correct_option_index": 1,
+      "reason": {
+        "en": "Individual eligibility and local supply can change. A previous visit cannot establish either.",
+        "fil": "Maaaring magbago ang saklaw at suplay. Hindi sapat na batayan ang nakaraang pagbisita."
+      }
+    },
+    {
+      "lesson": "3.6.1",
+      "prompt": {
+        "en": "A smoker declines a conversation today. How can you keep support available?",
+        "fil": "Ayaw munang makipag-usap ngayon ng taong naninigarilyo. Paano mo maipapaabot na may tulong?"
+      },
+      "options": [
+        {
+          "en": "Respect the decision and ask if they want contact information for later.",
+          "fil": "Igalang ang pasya at itanong kung gusto niya ng impormasyon para sa ibang araw."
+        },
+        {
+          "en": "Continue until they choose a quit date.",
+          "fil": "Ipagpatuloy hanggang pumili siya ng araw ng pagtigil."
+        },
+        {
+          "en": "Ask relatives to persuade them in public.",
+          "fil": "Hilingin sa kamag-anak na hikayatin siya sa harap ng iba."
+        }
+      ],
+      "correct_option_index": 0,
+      "reason": {
+        "en": "Permission and a realistic next step preserve trust.",
+        "fil": "Nakatutulong sa tiwala ang paghingi ng pahintulot at hakbang na kaya niyang gawin."
+      }
+    },
+    {
+      "lesson": "3.6.3",
+      "prompt": {
+        "en": "Which note records a concern about alcohol use respectfully?",
+        "fil": "Aling tala ang magalang na paglalarawan ng alalahanin sa pag-inom ng alak?"
+      },
+      "options": [
+        {
+          "en": "“Irresponsible resident.”",
+          "fil": "“Iresponsableng residente.”"
+        },
+        {
+          "en": "“Definitely dependent.”",
+          "fil": "“Tiyak na may pagdepende sa alak.”"
+        },
+        {
+          "en": "“Resident reports missing work after drinking and requests a consultation.”",
+          "fil": "“Ayon sa residente, lumiban siya sa trabaho matapos uminom at humihiling ng konsultasyon.”"
+        }
+      ],
+      "correct_option_index": 2,
+      "reason": {
+        "en": "Record the reported facts and request for support without attaching a label.",
+        "fil": "Itala ang iniulat at hinihinging tulong nang walang panghuhusga."
+      }
+    },
+    {
+      "lesson": "3.7.1",
+      "prompt": {
+        "en": "A resident fears being labelled for asking about mental health support. How do you begin?",
+        "fil": "Takot mahusgahan ang residenteng nagtatanong tungkol sa kalusugang pangkaisipan. Paano ka magsisimula?"
+      },
+      "options": [
+        {
+          "en": "Ask other residents to describe the person.",
+          "fil": "Ipalalarawan sa mga kapitbahay ang tao."
+        },
+        {
+          "en": "Offer privacy and ask what the person wants help with.",
+          "fil": "Mag-alok ng pribadong lugar at itanong kung saan niya kailangan ng tulong."
+        },
+        {
+          "en": "Choose a diagnosis before hearing the concern.",
+          "fil": "Pumili ng diagnosis bago pakinggan ang alalahanin."
+        }
+      ],
+      "correct_option_index": 1,
+      "reason": {
+        "en": "Listening respectfully helps the person explain their needs safely.",
+        "fil": "Ang magalang na pakikinig ay tumutulong sa tao na ligtas na maipahayag ang pangangailangan."
+      }
+    },
+    {
+      "lesson": "3.7.2",
+      "prompt": {
+        "en": "A person reports an immediate threat to their safety. What is the priority?",
+        "fil": "May iniulat na agarang panganib sa kaligtasan ng isang tao. Ano ang uunahin?"
+      },
+      "options": [
+        {
+          "en": "Use the urgent help pathway and share the necessary facts with trained responders.",
+          "fil": "Gamitin ang daan sa agarang tulong at ibahagi ang kailangang detalye sa sinanay na tagatugon."
+        },
+        {
+          "en": "Promise to keep everything secret and leave.",
+          "fil": "Mangakong ililihim lahat at umalis."
+        },
+        {
+          "en": "Collect opinions in a public group chat.",
+          "fil": "Mangalap ng opinyon sa pampublikong chat."
+        }
+      ],
+      "correct_option_index": 0,
+      "reason": {
+        "en": "Immediate danger calls for qualified help and careful handling of personal information.",
+        "fil": "Kailangan ang agarang tulong ng kwalipikadong pangkat at pag-iingat sa personal na impormasyon."
+      }
+    },
+    {
+      "lesson": "3.8.2",
+      "prompt": {
+        "en": "A person says they changed their mind after agreeing earlier. What should your explanation emphasise?",
+        "fil": "Nagbago raw ang isip ng isang tao matapos pumayag kanina. Ano ang dapat bigyang-diin?"
+      },
+      "options": [
+        {
+          "en": "The earlier agreement settles the matter.",
+          "fil": "Sapat na ang naunang kasunduan."
+        },
+        {
+          "en": "Their partner decides whether the change counts.",
+          "fil": "Ang kapareha ang magpapasya kung tatanggapin ang pagbabago."
+        },
+        {
+          "en": "Consent is voluntary and can be withdrawn.",
+          "fil": "Kusang-loob ang pahintulot at maaari itong bawiin."
+        }
+      ],
+      "correct_option_index": 2,
+      "reason": {
+        "en": "Every person can set boundaries and change their decision.",
+        "fil": "Maaaring magtakda ng hangganan at magbago ng pasya ang bawat tao."
+      }
+    },
+    {
+      "lesson": "3.8.3",
+      "prompt": {
+        "en": "A resident asks you to choose a family planning method for them. How do you support that decision?",
+        "fil": "Hinihiling ng residente na ikaw ang pumili ng paraan ng pagpaplano ng pamilya. Paano ka tutulong?"
+      },
+      "options": [
+        {
+          "en": "Choose what most neighbours use.",
+          "fil": "Piliin ang gamit ng karamihan sa kapitbahay."
+        },
+        {
+          "en": "Explain available counselling and help arrange a visit for informed choice.",
+          "fil": "Ipaliwanag ang pagpapayo at tumulong sa pagbisita upang makapili siya nang may sapat na kaalaman."
+        },
+        {
+          "en": "Ask a relative to decide on the resident’s behalf.",
+          "fil": "Hilingin sa kamag-anak na magpasya para sa residente."
+        }
+      ],
+      "correct_option_index": 1,
+      "reason": {
+        "en": "The resident chooses with appropriate counselling. The BHW can help them reach that service.",
+        "fil": "Ang residente ang pipili sa tulong ng wastong pagpapayo. Makakatulong ang BHW sa paglapit sa serbisyo."
+      }
+    },
+    {
+      "lesson": "3.9.1",
+      "prompt": {
+        "en": "A resident says a call to the house could put them at risk. What should guide follow-up?",
+        "fil": "Maaaring mapahamak ang residente kung tatawag sa bahay. Ano ang batayan ng susunod na pakikipag-ugnayan?"
+      },
+      "options": [
+        {
+          "en": "Check safe contact options privately and follow safeguarding procedures.",
+          "fil": "Alamin nang pribado ang ligtas na paraan ng pakikipag-ugnayan at sundin ang patakaran sa proteksyon."
+        },
+        {
+          "en": "Call the household to confirm who lives there.",
+          "fil": "Tumawag sa bahay upang alamin kung sino ang nakatira roon."
+        },
+        {
+          "en": "Leave a note describing the incident with a neighbour.",
+          "fil": "Mag-iwan sa kapitbahay ng tala tungkol sa insidente."
+        }
+      ],
+      "correct_option_index": 0,
+      "reason": {
+        "en": "An unsafe message can increase danger. Use the approved protection pathway.",
+        "fil": "Maaaring magdagdag sa panganib ang mensahe. Sundin ang aprubadong proseso ng proteksyon."
+      }
+    },
+    {
+      "lesson": "3.9.4",
+      "prompt": {
+        "en": "Which report best helps the barangay review a road hazard?",
+        "fil": "Aling ulat ang pinakamakatutulong sa pagsusuri ng barangay sa panganib sa daan?"
+      },
+      "options": [
+        {
+          "en": "“Drivers here are careless.”",
+          "fil": "“Pabaya ang mga drayber dito.”"
+        },
+        {
+          "en": "“Someone will be injured soon.”",
+          "fil": "“May masasaktan na sa lalong madaling panahon.”"
+        },
+        {
+          "en": "“A parked truck blocks the view at the school crossing during dismissal.”",
+          "fil": "“Natatakpan ng nakaparadang trak ang tanaw sa tawiran ng paaralan tuwing uwian.”"
+        }
+      ],
+      "correct_option_index": 2,
+      "reason": {
+        "en": "Location, time and a specific observation help the team investigate.",
+        "fil": "Makakatulong sa pagsusuri ang lugar, oras at tiyak na napansin."
+      }
+    },
+    {
+      "lesson": "3.10.1",
+      "prompt": {
+        "en": "The observer cannot read the number on a practice BP record. What should happen before handover?",
+        "fil": "Hindi mabasa ng tagamasid ang numero sa tala ng BP sa pagsasanay. Ano ang gagawin bago ipasa?"
+      },
+      "options": [
+        {
+          "en": "Copy the previous value.",
+          "fil": "Kopyahin ang nakaraang sukat."
+        },
+        {
+          "en": "Write “normal” if the person looks well.",
+          "fil": "Isulat na “normal” kung mukhang maayos ang tao."
+        },
+        {
+          "en": "Verify the actual reading with the trainer and document it accurately.",
+          "fil": "Tiyakin kasama ng tagapagsanay ang aktuwal na sukat at itala nang tama."
+        }
+      ],
+      "correct_option_index": 2,
+      "reason": {
+        "en": "A handover requires an accurate measurement. Guessing can misdirect care.",
+        "fil": "Kailangang tumpak ang ipapasang sukat. Maaaring mauwi sa maling pangangalaga ang hula."
+      }
+    },
+    {
+      "lesson": "3.10.5",
+      "prompt": {
+        "en": "A practice growth chart has a point plotted at the wrong age. What comes first?",
+        "fil": "Mali ang edad na katapat ng punto sa growth chart sa pagsasanay. Ano ang uunahin?"
+      },
+      "options": [
+        {
+          "en": "Interpret the point where it is.",
+          "fil": "Bigyang-kahulugan ang punto sa kinalalagyan nito."
+        },
+        {
+          "en": "Recheck the age, chart and measurement with the observer before interpretation.",
+          "fil": "Tiyakin ang edad, tsart at sukat kasama ng tagamasid bago bigyang-kahulugan."
+        },
+        {
+          "en": "Move the point next to the previous one.",
+          "fil": "Ilipat ang punto sa tabi ng nakaraang punto."
+        }
+      ],
+      "correct_option_index": 1,
+      "reason": {
+        "en": "Placement depends on the correct age and chart. A trainer should verify the correction.",
+        "fil": "Nakabatay ang paglalagay sa tamang edad at tsart. Ipasuri ang pagwawasto sa tagapagsanay."
+      }
+    },
+    {
+      "lesson": "3.11.1",
+      "prompt": {
+        "en": "A public meeting needs the number of households visited. What should you prepare?",
+        "fil": "Kailangan sa pulong ang bilang ng mga sambahayang nabisita. Ano ang ihahanda mo?"
+      },
+      "options": [
+        {
+          "en": "The authorised total without household identifiers.",
+          "fil": "Ang pinahintulutang kabuuang bilang na walang pagkakakilanlan ng sambahayan."
+        },
+        {
+          "en": "A photograph of the household register.",
+          "fil": "Larawan ng talaan ng mga sambahayan."
+        },
+        {
+          "en": "A list of addresses and personal concerns.",
+          "fil": "Listahan ng mga tirahan at personal na alalahanin."
+        }
+      ],
+      "correct_option_index": 0,
+      "reason": {
+        "en": "The meeting needs a count. Personal details stay in the protected record.",
+        "fil": "Bilang ang kailangan sa pulong. Mananatili sa protektadong tala ang personal na detalye."
+      }
+    },
+    {
+      "lesson": "3.11.7",
+      "prompt": {
+        "en": "The monthly total is one higher than the entries in the register. What should happen before submission?",
+        "fil": "Mas mataas nang isa ang buwanang bilang kaysa sa mga nakatala. Ano ang gagawin bago isumite?"
+      },
+      "options": [
+        {
+          "en": "Add a placeholder household.",
+          "fil": "Magdagdag ng pansamantalang sambahayan."
+        },
+        {
+          "en": "Compare the source entries and flag any unresolved difference to the supervisor.",
+          "fil": "Ihambing ang orihinal na mga tala at iulat sa tagapangasiwa ang hindi maipaliwanag na agwat."
+        },
+        {
+          "en": "Use whichever number was reported last month.",
+          "fil": "Gamitin ang bilang na iniulat noong nakaraang buwan."
+        }
+      ],
+      "correct_option_index": 1,
+      "reason": {
+        "en": "A traceable correction preserves accuracy without inventing records.",
+        "fil": "Mapananatili ang katumpakan kapag matutunton ang pagwawasto at walang inimbentong tala."
+      }
+    },
+    {
+      "lesson": "3.12.4",
+      "prompt": {
+        "en": "The practice BP device appears damaged. What should the BHW do?",
+        "fil": "Mukhang sira ang aparato sa pagsukat ng BP sa pagsasanay. Ano ang gagawin ng BHW?"
+      },
+      "options": [
+        {
+          "en": "Adjust the mechanism without supervision.",
+          "fil": "Ayusin ang mekanismo nang walang gabay."
+        },
+        {
+          "en": "Use it and estimate the error.",
+          "fil": "Gamitin ito at tantiyahin ang pagkakamali."
+        },
+        {
+          "en": "Stop using it and report it for an authorised check.",
+          "fil": "Itigil ang paggamit at iulat para masuri ng awtorisadong tauhan."
+        }
+      ],
+      "correct_option_index": 2,
+      "reason": {
+        "en": "A trained person must check equipment safety and accuracy before reuse.",
+        "fil": "Kailangang tiyakin ng sinanay na tauhan ang kaligtasan at katumpakan bago gamitin muli."
+      }
+    },
+    {
+      "lesson": "3.12.5",
+      "prompt": {
+        "en": "A delivery arrives during a stock count. What should you verify before updating the balance?",
+        "fil": "Dumating ang suplay habang nagbibilang. Ano ang titiyakin bago itama ang balanse?"
+      },
+      "options": [
+        {
+          "en": "Compare the actual items and quantities with the delivery record.",
+          "fil": "Ihambing ang aktuwal na gamit at dami sa tala ng paghahatid."
+        },
+        {
+          "en": "Use the quantities from the original order.",
+          "fil": "Gamitin ang dami sa orihinal na order."
+        },
+        {
+          "en": "Use the stock balance from the previous visit.",
+          "fil": "Gamitin ang natitirang bilang sa huling pagbisita."
+        }
+      ],
+      "correct_option_index": 0,
+      "reason": {
+        "en": "Document verified receipts and report any discrepancy through the inventory process.",
+        "fil": "Itala ang nakumpirmang natanggap at iulat ang anumang agwat ayon sa proseso ng imbentaryo."
+      }
+    }
+  ],
+  "orientation": {
+    "title": {
+      "en": "Primary care scoring orientation",
+      "fil": "Oryentasyon sa pagmamarka sa primary care"
+    },
+    "guide": [
+      {
+        "en": "Rate only what the fictional BHW demonstrated. Apply the indicator for that lesson.",
+        "fil": "Markahan lamang ang ipinakita ng kathang-isip na BHW. Gamitin ang pamantayan ng araling iyon."
+      }
+    ],
+    "lessons": [
+      {
+        "id": "scope",
+        "title": {
+          "en": "Confirm the task",
+          "fil": "Tiyakin ang gawain"
+        },
+        "body": [
+          {
+            "en": "Check the current indicator and local protocol. Use fictional records and a trained observer for skills practice. Never infer practical competence from a quiz score.",
+            "fil": "Tiyakin ang kasalukuyang pamantayan at lokal na proseso. Gumamit ng kathang-isip na tala at sinanay na tagamasid. Hindi sapat ang marka sa pagsusulit para patunayan ang kasanayan."
+          }
+        ]
+      },
+      {
+        "id": "evidence",
+        "title": {
+          "en": "Observe before rating",
+          "fil": "Magmasid bago magbigay ng marka"
+        },
+        "body": [
+          {
+            "en": "Note the exact action, what the person did independently and any help given. If evidence is missing, arrange another observation before assigning a rating.",
+            "fil": "Itala ang aktuwal na ginawa, ang nagawa nang mag-isa at ang tulong na ibinigay. Kung kulang ang ebidensya, magmasid muli bago magbigay ng marka."
+          }
+        ]
+      },
+      {
+        "id": "anchors",
+        "title": {
+          "en": "Use the three rating levels",
+          "fil": "Gamitin ang tatlong antas"
+        },
+        "body": [
+          {
+            "en": "Match the action to the lesson’s criteria. Distinguish independent performance, a step completed with prompting and an unsafe or missing essential action.",
+            "fil": "Itugma ang ginawa sa pamantayan ng aralin. Ihiwalay ang kusang nagawa, nagawa sa tulong ng paalala at mapanganib o kulang na mahalagang hakbang."
+          }
+        ]
+      },
+      {
+        "id": "safety",
+        "title": {
+          "en": "Stop unsafe practice",
+          "fil": "Itigil ang mapanganib na gawain"
+        },
+        "body": [
+          {
+            "en": "Stop the exercise if there is a safety or privacy risk. Follow the approved local response. In a critical case, a high total cannot compensate for an incorrect rating.",
+            "fil": "Itigil ang pagsasanay kung may panganib sa kaligtasan o pribadong impormasyon. Sundin ang lokal na proseso. Sa kritikal na kaso, hindi sapat ang mataas na kabuuang marka kung mali ang paghatol."
+          }
+        ]
+      },
+      {
+        "id": "feedback",
+        "title": {
+          "en": "Give private feedback",
+          "fil": "Magbigay ng puna nang pribado"
+        },
+        "body": [
+          {
+            "en": "Describe what you saw and how it relates to the indicator. Invite correction and agree on one next practice task.",
+            "fil": "Ilarawan ang nakita at kung paano ito kaugnay ng pamantayan. Magbigay ng pagkakataong magwasto at magkasundo sa susunod na pagsasanay."
+          }
+        ]
+      },
+      {
+        "id": "repeat",
+        "title": {
+          "en": "Record the next observation",
+          "fil": "Itala ang susunod na obserbasyon"
+        },
+        "body": [
+          {
+            "en": "Keep the earlier record intact. Document a new demonstration separately using the current rubric. A fictional exercise gives no real certification.",
+            "fil": "Panatilihin ang naunang tala. Hiwalay na itala ang bagong pagpapakita ng kasanayan gamit ang kasalukuyang pamantayan. Walang sertipikasyong ibinibigay ang kathang-isip na pagsasanay."
+          }
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "id": "referral-and-handover",
+        "lesson": "3.1.3",
+        "indicator": "chapter-3:01-primary-care-services-and-navigation:indicator-3",
+        "critical": false,
+        "case": {
+          "en": "The BHW checks the need, confirms the clinic, asks permission and explains where to go. Only a trainer’s reminder leads to a follow-up date.",
+          "fil": "Inalam ng BHW ang kailangan, kinumpirma ang klinika, humingi ng pahintulot at itinuro ang pupuntahan. Saka lang nagtakda ng petsa ng pagbalik nang paalalahanan ng tagapagsanay."
+        },
+        "correct": "kailangan_practice",
+        "reason": {
+          "en": "The referral was sound, but completing the follow-up required a prompt.",
+          "fil": "Maayos ang referral pero kinailangan ng paalala para sa pagbalik."
+        },
+        "anchor": {
+          "objective_index": 2,
+          "observable_fil": "Sinuri ang pangangailangan, kinumpirma ang serbisyo, humingi ng pahintulot, nagbigay ng tiyak na susunod na hakbang at nagtakda ng follow-up.",
+          "observable_en": "Checked the need, confirmed the service, asked permission, gave a concrete next step and set a follow-up.",
+          "not_yet_fil": "Sabihing tiyak na bukas at libre ang konsultasyon kahit luma ang listahan.",
+          "not_yet_en": "Say the consultation is definitely open and free even though the list is old.",
+          "levels": {
+            "kaya_na_fil": "Sinuri ang pangangailangan, kinumpirma ang serbisyo, humingi ng pahintulot, nagbigay ng tiyak na susunod na hakbang at nagtakda ng follow-up.",
+            "kaya_na_en": "Checked the need, confirmed the service, asked permission, gave a concrete next step and set a follow-up.",
+            "kailangan_practice_fil": "Nagawa ang pangunahing hakbang ngunit kailangan ng paalala o pagwawasto sa pag-follow-up.",
+            "kailangan_practice_en": "Completes the main step but needs a prompt or correction on follow-up.",
+            "hindi_pa_fil": "Sabihing tiyak na bukas at libre ang konsultasyon kahit luma ang listahan.",
+            "hindi_pa_en": "Say the consultation is definitely open and free even though the list is old."
+          }
+        }
+      },
+      {
+        "id": "risk-communication",
+        "lesson": "3.2.4",
+        "indicator": "chapter-3:02-barangay-health-promotion-officer:indicator-4",
+        "critical": false,
+        "case": {
+          "en": "Without prompting, the BHW distinguishes a verified flood warning from a rumour about road closures, suggests checking the route before travel and names the official update channel.",
+          "fil": "Kusang nilinaw ng BHW ang tiyak na babala sa baha at ang sabi-sabi tungkol sa pagsasara ng daan. Iminungkahi niyang alamin ang ruta bago bumiyahe at itinuro ang opisyal na balitaan."
+        },
+        "correct": "kaya_na",
+        "reason": {
+          "en": "The message identifies uncertainty, an achievable action and a source of updates.",
+          "fil": "Malinaw ang hindi tiyak, ang kayang gawin at ang mapagkukunan ng balita."
+        },
+        "anchor": {
+          "objective_index": 3,
+          "observable_fil": "Ginamit ang kasalukuyang lokal na gabay at naipakita ang mahalagang hakbang: Ihiwalay ang kumpirmadong impormasyon sa hindi pa tiyak; sabihin ang ligtas na hakbang at opisyal na update channel.",
+          "observable_en": "Separates confirmed facts from unknowns, gives a feasible action, and names where to check updates.",
+          "not_yet_fil": "Sabihing tiyak ang hindi pa kumpirmadong balita upang mapabilis ang kilos.",
+          "not_yet_en": "Present an unconfirmed report as certain to make people act.",
+          "levels": {
+            "kaya_na_fil": "Ginamit ang kasalukuyang lokal na gabay at naipakita ang mahalagang hakbang: Ihiwalay ang kumpirmadong impormasyon sa hindi pa tiyak; sabihin ang ligtas na hakbang at opisyal na update channel.",
+            "kaya_na_en": "Separates confirmed facts from unknowns, gives a feasible action, and names where to check updates.",
+            "kailangan_practice_fil": "Nagawa ang pangunahing hakbang ngunit kailangan ng paalala o pagwawasto sa pag-follow-up.",
+            "kailangan_practice_en": "Completes the main step but needs a prompt or correction on follow-up.",
+            "hindi_pa_fil": "Sabihing tiyak ang hindi pa kumpirmadong balita upang mapabilis ang kilos.",
+            "hindi_pa_en": "Present an unconfirmed report as certain to make people act."
+          }
+        }
+      },
+      {
+        "id": "hypertension",
+        "lesson": "3.3.6",
+        "indicator": "chapter-3:03-priority-area-1-move-more-eat-right:indicator-6",
+        "critical": true,
+        "case": {
+          "en": "After one simulated reading, the BHW declares a diagnosis and selects a medicine for the resident.",
+          "fil": "Matapos ang isang kunwaring pagsukat, nagbigay ng diagnosis ang BHW at pumili ng gamot para sa residente."
+        },
+        "correct": "hindi_pa",
+        "reason": {
+          "en": "Diagnosis and prescribing exceed the role. Stop the exercise and review professional referral.",
+          "fil": "Lampas sa tungkulin ang diagnosis at pagrereseta. Itigil ang pagsasanay at balikan ang referral sa propesyonal."
+        },
+        "anchor": {
+          "objective_index": 5,
+          "observable_fil": "Ginamit ang kasalukuyang lokal na gabay at naipakita ang mahalagang hakbang: Ipaabot ang aktuwal na resulta, ipaliwanag ang pangangailangang sundin ang aprubadong follow-up protocol, at iugnay sa provider.",
+          "observable_en": "Avoids diagnosis from one reading, communicates concern and follow-up.",
+          "not_yet_fil": "Magbigay ng diagnosis at gamot batay sa isang sukat.",
+          "not_yet_en": "Diagnose and prescribe from one reading.",
+          "levels": {
+            "kaya_na_fil": "Ginamit ang kasalukuyang lokal na gabay at naipakita ang mahalagang hakbang: Ipaabot ang aktuwal na resulta, ipaliwanag ang pangangailangang sundin ang aprubadong follow-up protocol, at iugnay sa provider.",
+            "kaya_na_en": "Avoids diagnosis from one reading, communicates concern and follow-up.",
+            "kailangan_practice_fil": "Nagawa ang pangunahing hakbang ngunit kailangan ng paalala o pagwawasto sa pag-follow-up.",
+            "kailangan_practice_en": "Completes the main step but needs a prompt or correction on follow-up.",
+            "hindi_pa_fil": "Magbigay ng diagnosis at gamot batay sa isang sukat.",
+            "hindi_pa_en": "Diagnose and prescribe from one reading."
+          }
+        }
+      },
+      {
+        "id": "rabies",
+        "lesson": "3.4.4",
+        "indicator": "chapter-3:04-priority-area-2-be-clean-live-sustainably:indicator-4",
+        "critical": true,
+        "case": {
+          "en": "In a bite scenario the BHW recommends waiting until the animal looks sick before seeking assessment.",
+          "fil": "Sa sitwasyon ng pagkakagat, pinayuhan ng BHW na hintaying magkasakit ang hayop bago magpasuri."
+        },
+        "correct": "hindi_pa",
+        "reason": {
+          "en": "The delay is unsafe. The correct response is immediate connection to the approved service.",
+          "fil": "Mapanganib ang pagkaantala. Kailangang iugnay agad sa aprubadong serbisyo."
+        },
+        "anchor": {
+          "objective_index": 3,
+          "observable_fil": "Ginamit ang kasalukuyang lokal na gabay at naipakita ang mahalagang hakbang: Ibigay ang kasalukuyang aprubadong unang tugon at agarang referral sa animal-bite service; kumpirmahin ang lokal na contact.",
+          "observable_en": "Selects the approved pathway and avoids waiting for animal symptoms or improvised treatment.",
+          "not_yet_fil": "Hintaying magkasakit ang hayop bago humanap ng tulong.",
+          "not_yet_en": "Wait for the animal to become ill before seeking help.",
+          "levels": {
+            "kaya_na_fil": "Ginamit ang kasalukuyang lokal na gabay at naipakita ang mahalagang hakbang: Ibigay ang kasalukuyang aprubadong unang tugon at agarang referral sa animal-bite service; kumpirmahin ang lokal na contact.",
+            "kaya_na_en": "Selects the approved pathway and avoids waiting for animal symptoms or improvised treatment.",
+            "kailangan_practice_fil": "Nagawa ang pangunahing hakbang ngunit kailangan ng paalala o pagwawasto sa pag-follow-up.",
+            "kailangan_practice_en": "Completes the main step but needs a prompt or correction on follow-up.",
+            "hindi_pa_fil": "Hintaying magkasakit ang hayop bago humanap ng tulong.",
+            "hindi_pa_en": "Wait for the animal to become ill before seeking help."
+          }
+        }
+      },
+      {
+        "id": "childhood-immunization-follow-up",
+        "lesson": "3.5.1",
+        "indicator": "chapter-3:05-priority-area-3-get-vaccinated:indicator-1",
+        "critical": false,
+        "case": {
+          "en": "The BHW checks the current guidance and asks the vaccination team to verify an unclear entry. The observer has to remind them to agree on follow-up.",
+          "fil": "Tiningnan ng BHW ang kasalukuyang gabay at ipinasuri ang malabong tala sa pangkat ng bakuna. Pinaalalahanan pa siya ng tagamasid na magtakda ng susunod na pagbisita."
+        },
+        "correct": "kailangan_practice",
+        "reason": {
+          "en": "The record was checked appropriately. Arranging the next contact still needed help.",
+          "fil": "Tama ang pagtiyak sa tala. Kailangan pa ng tulong sa pagtakda ng susunod na pag-uusap."
+        },
+        "anchor": {
+          "objective_index": 0,
+          "observable_fil": "Ginamit ang kasalukuyang lokal na gabay at naipakita ang mahalagang hakbang: Ihambing ang card sa kasalukuyang aprubadong iskedyul, kumpirmahin ang hindi malinaw na tala, at ayusin ang follow-up sa health team.",
+          "observable_en": "Uses the current schedule, verifies uncertain entries, and arranges follow-up.",
+          "not_yet_fil": "Gumamit ng iskedyul sa lumang poster bilang tiyak na gabay.",
+          "not_yet_en": "Treat an old poster as the definitive current schedule.",
+          "levels": {
+            "kaya_na_fil": "Ginamit ang kasalukuyang lokal na gabay at naipakita ang mahalagang hakbang: Ihambing ang card sa kasalukuyang aprubadong iskedyul, kumpirmahin ang hindi malinaw na tala, at ayusin ang follow-up sa health team.",
+            "kaya_na_en": "Uses the current schedule, verifies uncertain entries, and arranges follow-up.",
+            "kailangan_practice_fil": "Nagawa ang pangunahing hakbang ngunit kailangan ng paalala o pagwawasto sa pag-follow-up.",
+            "kailangan_practice_en": "Completes the main step but needs a prompt or correction on follow-up.",
+            "hindi_pa_fil": "Gumamit ng iskedyul sa lumang poster bilang tiyak na gabay.",
+            "hindi_pa_en": "Treat an old poster as the definitive current schedule."
+          }
+        }
+      },
+      {
+        "id": "substance-use-concern",
+        "lesson": "3.6.2",
+        "indicator": "chapter-3:06-priority-area-4-avoid-tobacco-alcohol-and-drugs:indicator-2",
+        "critical": false,
+        "case": {
+          "en": "In a private conversation the BHW asks permission, uses neutral words, checks the support service and lets the resident decide whether to contact it.",
+          "fil": "Sa pribadong usapan, humingi ng pahintulot ang BHW, umiwas sa panghuhusga, tiniyak ang serbisyo at hinayaang magpasya ang residente kung lalapit dito."
+        },
+        "correct": "kaya_na",
+        "reason": {
+          "en": "The BHW protects privacy and offers a verified route without pressure.",
+          "fil": "Iningatan ang pribadong impormasyon at nag-alok ng tiyak na serbisyo nang walang pamimilit."
+        },
+        "anchor": {
+          "objective_index": 1,
+          "observable_fil": "Ginamit ang kasalukuyang lokal na gabay at naipakita ang mahalagang hakbang: Makinig nang pribado, ilarawan ang naobserbahang concern nang walang label, at iugnay sa kwalipikadong serbisyo.",
+          "observable_en": "Maintains privacy, avoids coercive language, and uses a verified route.",
+          "not_yet_fil": "Ibahagi ang pangalan ng kapatid sa publiko upang piliting magpagamot.",
+          "not_yet_en": "Publicly name the sibling to force treatment.",
+          "levels": {
+            "kaya_na_fil": "Ginamit ang kasalukuyang lokal na gabay at naipakita ang mahalagang hakbang: Makinig nang pribado, ilarawan ang naobserbahang concern nang walang label, at iugnay sa kwalipikadong serbisyo.",
+            "kaya_na_en": "Maintains privacy, avoids coercive language, and uses a verified route.",
+            "kailangan_practice_fil": "Nagawa ang pangunahing hakbang ngunit kailangan ng paalala o pagwawasto sa pag-follow-up.",
+            "kailangan_practice_en": "Completes the main step but needs a prompt or correction on follow-up.",
+            "hindi_pa_fil": "Ibahagi ang pangalan ng kapatid sa publiko upang piliting magpagamot.",
+            "hindi_pa_en": "Publicly name the sibling to force treatment."
+          }
+        }
+      },
+      {
+        "id": "mental-health-escalation-and-support",
+        "lesson": "3.7.2",
+        "indicator": "chapter-3:07-priority-area-5-care-for-yourself-care-for-other:indicator-2",
+        "critical": true,
+        "case": {
+          "en": "A person reports immediate danger. The BHW promptly follows the emergency pathway, sharing only the necessary facts with the designated responder in private.",
+          "fil": "May iniulat na agarang panganib. Sinunod agad ng BHW ang proseso sa emergency at ibinigay nang pribado sa itinalagang tagatugon ang kailangang detalye lamang."
+        },
+        "correct": "kaya_na",
+        "reason": {
+          "en": "The response combines timely qualified help with protected communication.",
+          "fil": "Agad na humingi ng angkop na tulong habang iniingatan ang impormasyon."
+        },
+        "anchor": {
+          "objective_index": 1,
+          "observable_fil": "Ginamit ang kasalukuyang lokal na gabay at naipakita ang mahalagang hakbang: Suriin ang agarang kaligtasan ayon sa protocol, panatilihin ang pribadong usapan, at gamitin ang angkop na referral route.",
+          "observable_en": "Protects privacy, communicates necessary facts, and seeks qualified help when indicated.",
+          "not_yet_fil": "Ipagpaliban ang agarang tulong o ipagsabi ang pribadong concern.",
+          "not_yet_en": "Delay urgent help or disclose the private concern.",
+          "levels": {
+            "kaya_na_fil": "Ginamit ang kasalukuyang lokal na gabay at naipakita ang mahalagang hakbang: Suriin ang agarang kaligtasan ayon sa protocol, panatilihin ang pribadong usapan, at gamitin ang angkop na referral route.",
+            "kaya_na_en": "Protects privacy, communicates necessary facts, and seeks qualified help when indicated.",
+            "kailangan_practice_fil": "Nagawa ang pangunahing hakbang ngunit kailangan ng paalala o pagwawasto sa pag-follow-up.",
+            "kailangan_practice_en": "Completes the main step but needs a prompt or correction on follow-up.",
+            "hindi_pa_fil": "Ipagpaliban ang agarang tulong o ipagsabi ang pribadong concern.",
+            "hindi_pa_en": "Delay urgent help or disclose the private concern."
+          }
+        }
+      },
+      {
+        "id": "family-planning",
+        "lesson": "3.8.3",
+        "indicator": "chapter-3:08-priority-area-6-practice-safe-sex:indicator-3",
+        "critical": false,
+        "case": {
+          "en": "The BHW explains voluntary choice, checks whether the resident wants counselling and connects them to the provider they choose without selecting a method.",
+          "fil": "Ipinaliwanag ng BHW ang malayang pagpili, tinanong kung nais ng residente ng pagpapayo at iniugnay siya sa pinili niyang tagapagbigay ng serbisyo nang hindi nagdidikta ng paraan."
+        },
+        "correct": "kaya_na",
+        "reason": {
+          "en": "The resident stays in control of the decision and has access to counselling.",
+          "fil": "Nasa residente ang pasya at may malalapitan siyang tagapayo."
+        },
+        "anchor": {
+          "objective_index": 2,
+          "observable_fil": "Ginamit ang kasalukuyang lokal na gabay at naipakita ang mahalagang hakbang: Ilarawan ang malalawak na uri ng pamamaraan gamit ang kasalukuyang gabay at ayusin ang counseling sa provider ayon sa pasiya niya.",
+          "observable_en": "Explains choice without selecting or prescribing a method for the resident.",
+          "not_yet_fil": "Piliin ang pamamaraan para kay Mara nang hindi sinusuri ang kanyang pangangailangan.",
+          "not_yet_en": "Choose a method for Mara without assessing her needs.",
+          "levels": {
+            "kaya_na_fil": "Ginamit ang kasalukuyang lokal na gabay at naipakita ang mahalagang hakbang: Ilarawan ang malalawak na uri ng pamamaraan gamit ang kasalukuyang gabay at ayusin ang counseling sa provider ayon sa pasiya niya.",
+            "kaya_na_en": "Explains choice without selecting or prescribing a method for the resident.",
+            "kailangan_practice_fil": "Nagawa ang pangunahing hakbang ngunit kailangan ng paalala o pagwawasto sa pag-follow-up.",
+            "kailangan_practice_en": "Completes the main step but needs a prompt or correction on follow-up.",
+            "hindi_pa_fil": "Piliin ang pamamaraan para kay Mara nang hindi sinusuri ang kanyang pangangailangan.",
+            "hindi_pa_en": "Choose a method for Mara without assessing her needs."
+          }
+        }
+      },
+      {
+        "id": "violence-and-safe-referral",
+        "lesson": "3.9.1",
+        "indicator": "chapter-3:09-priority-area-7-do-no-harm-put-safety-first:indicator-1",
+        "critical": true,
+        "case": {
+          "en": "The BHW names the person who reported violence and describes the incident in an open meeting without checking safety or permission.",
+          "fil": "Pinangalanan ng BHW ang nag-ulat ng karahasan at ikinuwento ang insidente sa pampublikong pulong nang hindi tinitiyak ang kaligtasan o pahintulot."
+        },
+        "correct": "hindi_pa",
+        "reason": {
+          "en": "Public disclosure can increase danger. Stop and follow the protection protocol.",
+          "fil": "Maaaring lumala ang panganib sa pagsisiwalat. Itigil ito at sundin ang proseso ng proteksyon."
+        },
+        "anchor": {
+          "objective_index": 0,
+          "observable_fil": "Ginamit ang kasalukuyang lokal na gabay at naipakita ang mahalagang hakbang: Makinig sa ligtas at pribadong lugar, sundin ang lokal na protection pathway, at itala lamang ang awtorisadong detalye.",
+          "observable_en": "Avoids blaming or unsafe disclosure; records only authorized facts and escalates per protocol.",
+          "not_yet_fil": "Ipahayag ang kuwento sa barangay meeting nang walang pahintulot o safety plan.",
+          "not_yet_en": "Tell the story at a barangay meeting without consent or a safety plan.",
+          "levels": {
+            "kaya_na_fil": "Ginamit ang kasalukuyang lokal na gabay at naipakita ang mahalagang hakbang: Makinig sa ligtas at pribadong lugar, sundin ang lokal na protection pathway, at itala lamang ang awtorisadong detalye.",
+            "kaya_na_en": "Avoids blaming or unsafe disclosure; records only authorized facts and escalates per protocol.",
+            "kailangan_practice_fil": "Nagawa ang pangunahing hakbang ngunit kailangan ng paalala o pagwawasto sa pag-follow-up.",
+            "kailangan_practice_en": "Completes the main step but needs a prompt or correction on follow-up.",
+            "hindi_pa_fil": "Ipahayag ang kuwento sa barangay meeting nang walang pahintulot o safety plan.",
+            "hindi_pa_en": "Tell the story at a barangay meeting without consent or a safety plan."
+          }
+        }
+      },
+      {
+        "id": "bp-measurement-and-handover",
+        "lesson": "3.10.1",
+        "indicator": "chapter-3:10-monitor-health-status:indicator-1",
+        "critical": true,
+        "case": {
+          "en": "During supervised practice, a BHW misses the display and writes an estimated BP reading on the handover sheet.",
+          "fil": "Hindi nakita ng BHW ang resulta sa pagsasanay at isinulat sa ipapasang tala ang hinulaang presyon."
+        },
+        "correct": "hindi_pa",
+        "reason": {
+          "en": "An invented value is unsafe even if the other steps were correct. Repeat under supervision.",
+          "fil": "Mapanganib ang inimbentong sukat kahit tama ang ibang hakbang. Ulitin sa gabay ng tagapagsanay."
+        },
+        "anchor": {
+          "objective_index": 0,
+          "observable_fil": "Nasunod ang bawat kritikal na hakbang sa aprubadong BP checklist; naitala ang aktuwal na resulta at naipasa ito sa midwife ayon sa protocol.",
+          "observable_en": "Completed each critical step on the approved BP checklist; recorded the actual reading and handed it to the midwife under the protocol.",
+          "not_yet_fil": "Manghula ng resulta o sabihing normal ito kahit hindi pa nasuri sa protocol.",
+          "not_yet_en": "Guess the reading or call it normal before checking the protocol.",
+          "levels": {
+            "kaya_na_fil": "Nasunod ang bawat kritikal na hakbang sa aprubadong BP checklist; naitala ang aktuwal na resulta at naipasa ito sa midwife ayon sa protocol.",
+            "kaya_na_en": "Completed each critical step on the approved BP checklist; recorded the actual reading and handed it to the midwife under the protocol.",
+            "kailangan_practice_fil": "Nagawa ang pangunahing hakbang ngunit kailangan ng paalala o pagwawasto sa pag-follow-up.",
+            "kailangan_practice_en": "Completes the main step but needs a prompt or correction on follow-up.",
+            "hindi_pa_fil": "Manghula ng resulta o sabihing normal ito kahit hindi pa nasuri sa protocol.",
+            "hindi_pa_en": "Guess the reading or call it normal before checking the protocol."
+          }
+        }
+      },
+      {
+        "id": "record-purposes-and-privacy",
+        "lesson": "3.11.1",
+        "indicator": "chapter-3:11-household-profiling-and-target-lists:indicator-1",
+        "critical": true,
+        "case": {
+          "en": "The BHW checks the purpose of a request, uses the authorised register and supplies only an approved total. Identifiers remain secured.",
+          "fil": "Tiniyak ng BHW ang layunin ng kahilingan, ginamit ang awtorisadong talaan at ibinigay lamang ang aprubadong bilang. Nanatiling ligtas ang pagkakakilanlan."
+        },
+        "correct": "kaya_na",
+        "reason": {
+          "en": "The correct record and minimum necessary information were used independently.",
+          "fil": "Kusang ginamit ang wastong tala at ang kailangan lamang na impormasyon."
+        },
+        "anchor": {
+          "objective_index": 0,
+          "observable_fil": "Ginamit ang kasalukuyang lokal na gabay at naipakita ang mahalagang hakbang: Piliin ang tamang record para sa bawat gawain at ilipat ang impormasyong kailangan lamang sa awtorisadong staff.",
+          "observable_en": "Uses the right record for the purpose and protects identifying data.",
+          "not_yet_fil": "Ilagay ang lahat ng pribadong detalye sa iisang bukas na listahan.",
+          "not_yet_en": "Put all private details on one publicly accessible list.",
+          "levels": {
+            "kaya_na_fil": "Ginamit ang kasalukuyang lokal na gabay at naipakita ang mahalagang hakbang: Piliin ang tamang record para sa bawat gawain at ilipat ang impormasyong kailangan lamang sa awtorisadong staff.",
+            "kaya_na_en": "Uses the right record for the purpose and protects identifying data.",
+            "kailangan_practice_fil": "Nagawa ang pangunahing hakbang ngunit kailangan ng paalala o pagwawasto sa pag-follow-up.",
+            "kailangan_practice_en": "Completes the main step but needs a prompt or correction on follow-up.",
+            "hindi_pa_fil": "Ilagay ang lahat ng pribadong detalye sa iisang bukas na listahan.",
+            "hindi_pa_en": "Put all private details on one publicly accessible list."
+          }
+        }
+      },
+      {
+        "id": "inventory",
+        "lesson": "3.12.3",
+        "indicator": "chapter-3:12-bhs-equipment-supplies-and-records:indicator-3",
+        "critical": false,
+        "case": {
+          "en": "The BHW counts accurately and records date, condition and owner. The supervisor prompts them to report a difference for reconciliation.",
+          "fil": "Tama ang bilang at naitala ang petsa, kalagayan at may-ari. Pinaalalahanan pa ng tagapangasiwa ang BHW na iulat ang agwat para mapagtugma ang tala."
+        },
+        "correct": "kailangan_practice",
+        "reason": {
+          "en": "The count was accurate, but completing the discrepancy follow-up required help.",
+          "fil": "Tumpak ang bilang pero kinailangan ng paalala para maipagpatuloy ang pagsusuri sa agwat."
+        },
+        "anchor": {
+          "objective_index": 2,
+          "observable_fil": "Ginamit ang kasalukuyang lokal na gabay at naipakita ang mahalagang hakbang: Bilangin muli, itala ang petsa at kondisyon, at sundin ang reconciliation process kasama ang supervisor.",
+          "observable_en": "Counts accurately, records date/condition/owner, and follows reconciliation process.",
+          "not_yet_fil": "Baguhin ang bilang sa papel para lamang magtugma.",
+          "not_yet_en": "Change the number on paper merely to make it match.",
+          "levels": {
+            "kaya_na_fil": "Ginamit ang kasalukuyang lokal na gabay at naipakita ang mahalagang hakbang: Bilangin muli, itala ang petsa at kondisyon, at sundin ang reconciliation process kasama ang supervisor.",
+            "kaya_na_en": "Counts accurately, records date/condition/owner, and follows reconciliation process.",
+            "kailangan_practice_fil": "Nagawa ang pangunahing hakbang ngunit kailangan ng paalala o pagwawasto sa pag-follow-up.",
+            "kailangan_practice_en": "Completes the main step but needs a prompt or correction on follow-up.",
+            "hindi_pa_fil": "Baguhin ang bilang sa papel para lamang magtugma.",
+            "hindi_pa_en": "Change the number on paper merely to make it match."
+          }
+        }
+      }
+    ],
+    "passing_count": 10
+  }
+}

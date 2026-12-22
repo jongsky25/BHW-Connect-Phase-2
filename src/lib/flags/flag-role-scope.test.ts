@@ -33,6 +33,14 @@ function parseFlagRoleScopeSql(sql: string): Record<string, string[]> {
 }
 
 describe("FLAG_ROLE_SCOPE", () => {
+  it.each(["en", "fil"])("has an admin label for each flag in %s", (locale) => {
+    const path = join(__dirname, "../../../messages", locale + ".json");
+    const { names } = JSON.parse(readFileSync(path, "utf8")).admin.flags;
+    for (const key of Object.keys(FLAG_ROLE_SCOPE)) {
+      expect(names[key], key).toMatch(/\S/);
+    }
+  });
+
   it("matches flag_role_scope() in the latest migration for every key it lists", () => {
     const sql = readFileSync(MIGRATION_PATH, "utf8");
     const sqlScope = parseFlagRoleScopeSql(sql);

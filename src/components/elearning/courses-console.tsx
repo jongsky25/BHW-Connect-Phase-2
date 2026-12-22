@@ -1,6 +1,7 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
@@ -31,6 +32,7 @@ export function CoursesConsole({
   isSuperAdmin,
 }: Props) {
   const t = useTranslations("admin.courses");
+  const locale = useLocale();
   const router = useRouter();
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -80,6 +82,10 @@ export function CoursesConsole({
   return (
     <div className="flex flex-col gap-6">
       <AdminPageHeader title={t("heading")} />
+      {isSuperAdmin && <Link prefetch={false} className="flex min-h-11 items-center font-medium text-primary underline"
+        href="/admin/courses/chapter-3-review">
+        {locale === "en" ? "Review the Chapter 3 assessment draft" : "Suriin ang burador ng pagsusulit sa Kabanata 3"}
+      </Link>}
 
       <CourseForm rootOrgUnit={rootOrgUnit} onCreated={() => router.refresh()} />
 
