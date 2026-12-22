@@ -26,6 +26,14 @@ The old course URL returns to the outline before fetching test data. Opening a l
 
 These changes affect app navigation and progress displays only. Database permissions, submission functions, formal decisions, assessment history and publication are unchanged. Keep confidential forms outside the shared bank. Before opening a Chapter 3 exam, review role-specific question delivery, submission, retakes, study access and credential rules with the final approved materials. Revert this app merge to roll back. No pilot data recovery is needed.
 
+## Reviewing the middle rating
+
+The follow-up on `feat/chapter3-rating-examples` starts at 88c1f9e0. The merge PR records checks and deployment. The 65 original indicators share a single description of “Needs practice”. Each lesson now has its own bilingual illustration under that description, also visible when comparing the case’s three levels. The examples show how prompting can affect follow-up after the main task. A missed critical step or insufficient evidence requires separate treatment under the draft guidance.
+
+Open [lesson 3.10.2 in both languages](https://bhw-connect-phase-2.vercel.app/admin/courses/chapter-3-review?unit=10&lang=en&compare=1#c3-review-1-u10-en-both-lesson-3-10-2) as an active super admin and expand the pulse criterion. Check whether the reminder fits the observed task. Leave feedback on that lesson if needed. Avoid personal data and private assessment material.
+
+No underlying criterion, assessment key, threshold, grant, route access or learner content changes. No migration or pilot load. Reverting the app merge removes these examples and retains existing feedback.
+
 ## Bilingual comparison and coverage
 
 The follow-up on `feat/chapter3-review-comparison` starts at a3d7dd04. The merge PR records release checks and deployment. Open [both languages for unit 3.10](https://bhw-connect-phase-2.vercel.app/admin/courses/chapter-3-review?unit=10&lang=en&compare=1) as an active super admin. Check the wording and rationale together, jump to a critical case, or open the lesson criteria below the examples. The coverage count deduplicates lesson numbers across the 24 public questions and 12 cases. Each of the 65 lessons has a draft observation rubric. An example or criterion alone cannot establish competence or approval.

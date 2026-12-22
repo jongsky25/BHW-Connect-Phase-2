@@ -4,6 +4,7 @@ import {reviewAnchor, reviewHref, reviewPath} from '@/lib/spot-feedback/chapter3
 import draft from './chapter-3-assessment.draft.json';
 import blueprint from '../../../../../content/training/chapter3-core-competencies/chapter-blueprint.json';
 import {rubrics} from './rubrics';
+import examples from './needs-practice.draft.json';
 
 type Language = 'en' | 'fil';
 type Props = {lang: Language; unit: number; compare?: boolean; feedback?: boolean};
@@ -48,11 +49,18 @@ export function Chapter3Review({lang, unit, compare = false, feedback = false}: 
     </div>;
   }
 
-  function levels(values: typeof scene.anchor.levels) {
+  function levels(values: typeof scene.anchor.levels, lessonCode: string) {
+    const example = examples[lessonCode as keyof typeof examples];
     return <dl className="space-y-4">{(Object.keys(ratings) as (keyof typeof ratings)[]).map(key =>
       <div key={key}>
         <dt className="font-semibold">{ratings[key][lang]}{compare && <span lang={other}> · {ratings[key][other]}</span>}</dt>
-        <dd>{languages(language => values[`${key}_${language}`])}</dd>
+        <dd>{languages(language => <>
+          <p>{values[`${key}_${language}`]}</p>
+          {key==='kailangan_practice' && <p className="mt-2 border-l-2 border-primary/50 pl-3">
+            <strong>{language==='en' ? 'Draft example' : 'Mungkahing halimbawa'}</strong>
+            {' · '}{example[language]}
+          </p>}
+        </>)}</dd>
       </div>)}</dl>;
   }
 
@@ -144,7 +152,7 @@ export function Chapter3Review({lang, unit, compare = false, feedback = false}: 
       {languages(language => <p>{scene.case[language]}</p>)}
       <details>
         <summary className={toggle}>{t('Compare the three rating levels','Ihambing ang tatlong antas ng pagmamarka')}</summary>
-        {levels(scene.anchor.levels)}
+        {levels(scene.anchor.levels, scene.lesson)}
       </details>
       <details>
         <summary className={toggle}>{t('Check proposed rating','Suriin ang mungkahing marka')}</summary>
@@ -158,8 +166,13 @@ export function Chapter3Review({lang, unit, compare = false, feedback = false}: 
     <section id="coverage" className="scroll-mt-24 space-y-3">
       <h2 className="text-xl font-semibold">{t('Lesson coverage and criteria','Saklaw at pamantayan ng mga aralin')}</h2>
       <p>{t(
-        `The public examples cover ${covered.size} of ${lessonCount} lessons in Chapter 3. The other ${lessonCount-covered.size} have no example here. Open a lesson to review its three draft rating levels.`,
-        `Saklaw ng mga pampublikong halimbawa ang ${covered.size} sa ${lessonCount} aralin sa Kabanata 3. Walang halimbawa rito ang ${lessonCount-covered.size} pang aralin. Buksan ang aralin para makita ang tatlong mungkahing antas ng marka.`)}</p>
+        `Questions and scoring cases cover ${covered.size} of ${lessonCount} lessons. Each lesson has three draft rating levels and an example of a follow-up that needed a reminder.`,
+        `Saklaw ng mga tanong at kaso ang ${covered.size} sa ${lessonCount} aralin. May tatlong mungkahing antas ng marka at halimbawa ng pagsubaybay na nangailangan ng paalala sa bawat aralin.`)}</p>
+      <div className="rounded-lg bg-ink/5 p-3">
+        {languages(language => <p>{language==='en'
+          ? 'Check safety first. Stop if safety or privacy is at risk. A missed critical step means “Not yet” in this draft. If you lack evidence, observe again before rating.'
+          : 'Unahin ang kaligtasan. Itigil ang gawain kung nanganganib ang kaligtasan o pribadong impormasyon. Sa panukalang ito, “Hindi pa” ang marka kung may nakaligtaang kritikal na hakbang. Kung kulang ang ebidensiya, magmasid muli bago magbigay ng marka.'}</p>)}
+      </div>
       {current.lessons.map((lesson,i) => {
         const question = items.some(q => q.lesson === lesson.code);
         const hasCase = scene.lesson === lesson.code;
@@ -168,11 +181,11 @@ export function Chapter3Review({lang, unit, compare = false, feedback = false}: 
           <summary className="min-h-11 cursor-pointer font-semibold">
             {lesson.code} · {lesson[`title_${lang}`]}
             <span className="block pt-1 text-sm font-normal text-ink/80">
-              {badges.join(' · ') || t('No public example','Walang pampublikong halimbawa')}
+              {badges.join(' · ') || t('Criteria only','Pamantayan lamang')}
             </span>
           </summary>
           {source(lesson.code)}
-          {levels(indicators[i].levels)}
+          {levels(indicators[i].levels, lesson.code)}
           <div className="flex flex-wrap gap-x-5">
             {question && <a className={link} href={'#'+anchor(itemKey('question',lesson.code))}>{t('Go to question','Pumunta sa tanong')}</a>}
             {hasCase && <a className={link} href={'#'+anchor(itemKey('case',lesson.code))}>{t('Go to case','Pumunta sa kaso')}</a>}

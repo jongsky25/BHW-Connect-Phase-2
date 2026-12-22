@@ -68,7 +68,13 @@ test('the super admin reviews both languages on a phone without publishing', asy
   await expect(page.getByRole('article').last().locator('details[open]')).toHaveCount(0);
   await expect(page.locator('#coverage details')).toHaveCount(12);
   await page.locator('#coverage summary').last().click();
-  await expect(page.locator('#coverage details').last().locator('dt')).toHaveCount(3);
+  const lesson = page.locator('#coverage details').last();
+  await expect(lesson.locator('dt')).toHaveCount(3);
+  await expect(lesson.getByText('Mungkahing halimbawa',{exact:true})).toBeVisible();
+  await expect(lesson.getByText('Draft example',{exact:true})).toBeVisible();
+  await expect(page.locator('#coverage')).toContainText('Unahin ang kaligtasan');
+  await expect(page.locator('#coverage')).toContainText('Check safety first');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await expect(page.getByRole('region',{name:'Pagsusuri ng pagsusulit sa Kabanata 3'}).getByRole('button')).toHaveCount(0);
 });
 
