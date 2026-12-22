@@ -31,3 +31,9 @@ The BHW and assessor forms keep selections in page memory, warn about departure 
 Migration 20261222084900_chapter2_saved_review.sql replaces the two existing read functions for personal history and saved assessor review. Apply once at release after successful CI and local replay. For rollback, revert the app changes and restore the two function definitions from 20261029011353_assessor_legacy_posttest_review.sql using CREATE OR REPLACE in one transaction. No learner rows need restoration.
 
 Check [My results](https://bhw-connect-phase-2.vercel.app/my-results) against existing eligible results. Do not create real learner progress for verification.
+
+## Verification
+
+The 108-file local regression run passed 998 tests. The manual browser check passed all 110 language and lesson combinations at 320 px and 200% text, loaded six figures and checked 14 accessibility and offline cases. A separate local phone check covered practice, offline messaging and roster filters in both languages and themes. The full migration chain replayed in the disposable Supabase instance in GitHub Actions on e2fee115. No live changes were made during these checks.
+
+The historical media comparison identified six new figures. The preservation helper now verifies those six files and the entire extracted manifest against separate SHA-256 pins before comparing the remaining content. The earlier file pins are unchanged. All 35 local checks in the five related test files passed.
