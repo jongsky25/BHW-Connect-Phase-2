@@ -12,8 +12,19 @@ test('Chapter 3 draft exercises study, threshold, retries and issuance only on d
   const [actor] = await restGet(request, token, `users?select=id&username=eq.${assessor.username}`) as Array<{id:string}>;
   expect(actor.id).toMatch(/^[a-f0-9-]{36}$/);
   const lessons = blueprint.modules.flatMap((m, position) => m.lessons.map((l, index) => ({position,index,key:l.lesson_key})));
-  const payload = Buffer.from(JSON.stringify({...proposal,lessons})).toString('base64');
+  // Never put real forms or keys into CI. The lesson pairing alone is shared.
+  const form = (phase: string) => proposal.questions.map(({lesson}, i) => ({
+    lesson,
+    prompt: {en: `${phase} question ${i}`, fil: `${phase} tanong ${i}`},
+    options: [1,2,3].map(n => ({en: `${phase} option ${n}`, fil: `${phase} sagot ${n}`})),
+    correct_option_index: (i + (phase === 'A' ? 0 : 1)) % 3,
+  }));
+  const payload = Buffer.from(JSON.stringify({
+    version: proposal.version, passing_percent: proposal.passing_percent, orientation: proposal.orientation,
+    lessons, pretest: form('A'), posttest: form('B'),
+  })).toString('base64');
   const sql = readFileSync('e2e/fixtures/chapter3-assessment.sql','utf8')
+    .replace('__ADAPTER__', () => readFileSync('scripts/chapter3-assessor/forms.sql','utf8'))
     .replaceAll('__ACTOR_ID__',actor.id).replace('__PACKAGE__',payload);
   const out = execFileSync('docker',['exec','-i','supabase_db_bhw-connect-phase-2','psql','-U','postgres','-d','postgres','-v','ON_ERROR_STOP=1','-At'],
     {input:sql,encoding:'utf8',timeout:30000});
