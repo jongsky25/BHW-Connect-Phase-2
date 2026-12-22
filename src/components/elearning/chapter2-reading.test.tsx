@@ -1,3 +1,4 @@
+import {Chapter2Practice} from './chapter2-practice';
 import {fireEvent, render, screen} from '@testing-library/react';
 import {expect, it} from 'vitest';
 import {chapter2Reading} from '@/lib/elearning/chapter2-reading';
@@ -31,8 +32,6 @@ it.each(['fil', 'en'])('keeps lesson help separate from the complete quotation i
   expect(screen.queryByText(/MATAAS NA KALIDAD/)).toBeNull();
   expect(screen.getByText(locale === 'en' ? term.en : term.fil).closest('blockquote')).toBeNull();
 });
-
-import {Chapter2Practice} from './chapter2-practice';
 
 it.each(['fil','en'])('runs all seven fictional cases in %s without giving credit', locale => {
   render(<Chapter2Practice locale={locale}/>);

@@ -21,3 +21,13 @@ Recheck with the chapter2-reading tests and scripts/chapter2-reading-browser.mjs
 ## Assessor study and monitoring
 
 On the [Chapter 2 study outline](https://bhw-connect-phase-2.vercel.app/training/8dfe8b88-84ce-4e60-a353-93031eceda59/assessor/chapter-2), open Monitor BHW training and select a subchapter. The existing scoped guide loads its BHW list only on demand. Filters operate on the displayed roster and preserve zero scores. They do not grant write access or certify readiness. The existing roster limit still applies. Guided practice after the diagnostic uses seven fictional scenes with explanation and retry. No simulation choices leave the page or confer credit. Formal orientation remains separate.
+
+## Assessments, connection loss and review
+
+The current Chapter 2 bank has 14 active questions. Later bilingual study notes use an exact fingerprint of the question ID and English prompt. Unmatched or unavailable items retain their original review limitations. No stored results, test forms or scores change. The Needs review filter only includes recorded mismatches. BHW review uses the existing owner-only post-test RPC. Assessors need a submitted passing Chapter 2 attempt and an intact frozen form. Chapter 1 policy is unchanged. No pre-test keys are released.
+
+The BHW and assessor forms keep selections in page memory, warn about departure and show offline status. Reload, process termination and closing the browser can lose unsubmitted work. No draft is stored on a shared device. Reconnect and wait for a confirmed score. The assessment breadcrumb, heading and certificate status now identify the correct chapter.
+
+Migration 20261222084900_chapter2_saved_review.sql replaces the two existing read functions for personal history and saved assessor review. Apply once at release after successful CI and local replay. For rollback, revert the app changes and restore the two function definitions from 20261029011353_assessor_legacy_posttest_review.sql using CREATE OR REPLACE in one transaction. No learner rows need restoration.
+
+Check [My results](https://bhw-connect-phase-2.vercel.app/my-results) against existing eligible results. Do not create real learner progress for verification.

@@ -42,3 +42,26 @@ it('requires every answer and renders the diagnostic in Filipino',async()=>{
   await waitFor(()=>expect(screen.getByRole('alert')).toHaveTextContent('Sagutin ang bawat tanong.'));
   expect(state.submissions).toBe(0);
 });
+
+it('preserves choices offline and protects departure up to a confirmed Chapter 2 submission',async()=>{
+  render(<AssessorExam chapterId="chapter" phase="posttest" locale="en" chapterHref="/assessor/chapter-2"/>);
+  const unload = () => !window.dispatchEvent(new Event('beforeunload',{cancelable:true}));
+  fireEvent.click(screen.getByRole('button',{name:'Start exam'}));
+  const choice = await screen.findByRole('radio',{name:'Correct'});
+  expect(unload()).toBe(false);
+  fireEvent.click(choice);
+  expect(unload()).toBe(true);
+  const connection = vi.spyOn(navigator,'onLine','get').mockReturnValue(false);
+  try {
+    fireEvent(window,new Event('offline'));
+    expect(screen.getByText(/Offline\. Reconnect/)).toBeVisible();
+    expect(choice).toBeChecked();
+  } finally {
+    connection.mockRestore();
+    fireEvent(window,new Event('online'));
+  }
+  fireEvent.click(screen.getByRole('button',{name:'Submit answers'}));
+  await screen.findByText('Score: 79%');
+  expect(unload()).toBe(false);
+  expect(screen.queryByText('Review my results')).toBeNull();
+});

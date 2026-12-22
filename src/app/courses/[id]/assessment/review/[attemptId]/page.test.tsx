@@ -1,15 +1,15 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import ReviewPage from "./page";
-const state = vi.hoisted(() => ({ role: "assessor", locale: "en", rpc: vi.fn() }));
+const state = vi.hoisted(() => ({ chapter:"chapter-1", role: "assessor", locale: "en", rpc: vi.fn() }));
 vi.mock("@/lib/auth/viewer", () => ({ getViewer: async () => ({ appUser: { id: "self", status: "active" }, role: state.role }) }));
 vi.mock("next-intl/server", () => ({ getLocale: async () => state.locale }));
 vi.mock("next/navigation", () => ({ redirect: (p: string) => { throw new Error(p); }, notFound: () => { throw new Error("NOT_FOUND"); } }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ rpc: state.rpc, from: () => {
-  const q = { select: () => q, eq: () => q, in: () => q, limit: async () => ({ data: [] }), maybeSingle: async () => ({ data: { program_id: "p", chapter_key: "chapter-1" } }) }; return q;
+  const q = { select: () => q, eq: () => q, in: () => q, limit: async () => ({ data: [] }), maybeSingle: async () => ({ data: { id:"ch", program_id: "p", chapter_key: state.chapter } }) }; return q;
 } }) }));
 const review = { score_percent: 50, form_id: "frozen-form", release_id: "release", items: [1,2].map(i => ({ item_id: `q${i}`, slot: `T${i}`, stem: { en: `Prompt ${i}`, fil: `Tanong ${i}` }, rationale: { en: `Reason ${i}`, fil: `Dahilan ${i}` }, correct_option_id: "a", lesson_keys: [], options: [{ id: "a", label: { en: "Answer A", fil: "Sagot A" } }] })), responses: [{ item_id: "q1", kind: "choice", option_id: "a" }, { item_id: "q2", kind: "unknown", option_id: null }] };
-beforeEach(() => { state.role = "assessor"; state.locale = "en"; state.rpc.mockReset().mockResolvedValue({ data: review, error: null }); });
+beforeEach(() => { state.chapter="chapter-1"; state.role = "assessor"; state.locale = "en"; state.rpc.mockReset().mockResolvedValue({ data: review, error: null }); });
 afterEach(cleanup);
 const page = (view = "all") => ReviewPage({ params: Promise.resolve({ id: "course", attemptId: "final" }), searchParams: Promise.resolve({ view }) });
 it("shows exact post-test raw counts and filters without renumbering saved items", async () => {
@@ -67,4 +67,28 @@ it("localizes saved review explanations and keeps absent choice explanations abs
   render(await page("needs-review"));
   expect(screen.getByText(/Naka-save na paliwanag/).parentElement).toHaveTextContent("Dahilan 2");
   expect(screen.queryByText(/Bakit mali ang iyong pinili/)).toBeNull();
+});
+
+it.each(['bhw','assessor'])('filters Chapter 2 mismatches for %s and separates later notes from saved evidence',async role=>{
+  state.role = role;
+  state.chapter = 'chapter-2';
+  const entry = {question_id:'e94cbe42-6471-473c-84b4-6f0290a13e55', status:'recoverable',
+    prompt_en:'Rosa wants Amina to return in the afternoon. Which plan fits?', prompt_fil:'Tanong',
+    options:[{en:'X',fil:'X'},{en:'Y',fil:'Y'}], selected_option_index:0, correct_option_index:1, matches_stored_key:false};
+  state.rpc.mockImplementation(async name => name==='rpc_learner_assessment_review'
+    ? {data:null,error:new Error('legacy')}
+    : {data:{chapter_id:'ch',generation:role==='bhw'?'legacy':'legacy_assessor',score_percent:50,
+      form_membership_known:role==='assessor',entries:[{...entry,matches_stored_key:true},entry,
+        {...entry,prompt_en:'Different wording'}]},error:null});
+  render(await page('needs-review'));
+  expect(screen.getByText('Show all responses')).toBeVisible();
+  expect(screen.getByText(/2\. Rosa wants/)).toBeVisible();
+  expect(screen.getAllByText(/Respecting the requested time/)).toHaveLength(1);
+  expect(screen.getAllByText('Read the Reference Manual')).toHaveLength(1);
+  expect(screen.getByText('Back to chapter')).toHaveAttribute('href',role==='bhw'?'/training/p/chapter-2':'/training/p/assessor/chapter-2');
+});
+it('rejects an assessor result from another chapter',async()=>{
+  state.chapter='chapter-2';
+  state.rpc.mockResolvedValueOnce({data:null,error:null}).mockResolvedValueOnce({data:{chapter_id:'elsewhere'},error:null});
+  await expect(page()).rejects.toThrow('NOT_FOUND');
 });

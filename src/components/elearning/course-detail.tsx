@@ -27,6 +27,7 @@ import { ReferenceLessons, type ReferenceData } from './reference-lessons';
 
 type Props = {
   reference?: ReferenceData;
+  chapter2?: boolean;
   assessmentOnly?: boolean;
   courseId: string;
   assessmentKind: "standard" | "gabay_roleplay";
@@ -49,7 +50,7 @@ type Props = {
 };
 
 export function CourseDetail({
-  reference, assessmentOnly=false,
+  reference, assessmentOnly=false, chapter2=false,
   courseId,
   assessmentKind,
   openingDiagnostic,
@@ -211,7 +212,7 @@ export function CourseDetail({
           </button>
         </div>
       ) : null}
-      {reference && <p>{locale==='en'?'Chapter I assessment and certificate':'Pagtatasa at sertipiko ng Kabanata I'}: {progressStatus ? t(`status.${progressStatus}`) : '—'}
+      {reference && <p>{locale==='en'?`Chapter ${chapter2?'II':'I'} assessment and certificate`:`Pagtatasa at sertipiko ng Kabanata ${chapter2?'II':'I'}`}: {progressStatus ? t(`status.${progressStatus}`) : '—'}
         {certificateCode && <Link prefetch={false} className="ml-2 underline" href={`/certificates/${certificateCode}`}>{t('viewCertificateAction')}</Link>}
       </p>}
       {progressStatus === "content_completed" ? (
@@ -257,8 +258,9 @@ export function CourseDetail({
         />
       ) : null}
 
+      {chapter2 && posttestAttempt && <Link prefetch={false} href="/my-results" className="inline-block min-h-11 py-3 underline">{locale==='en'?'Review my results':'Balikan ang aking mga resulta'}</Link>}
       {pretestRequired ? (
-        <TestForm
+        <TestForm chapter2={chapter2}
           courseId={courseId}
           phase="pretest"
           sessionId={sessionId}
@@ -417,7 +419,7 @@ export function CourseDetail({
 
           {hasTestBank && pretestAttempt && !posttestAttempt && !["certified","failed_assessment"].includes(progressStatus??"") ? (
             progressStatus === "content_completed" ? (
-              <TestForm
+              <TestForm chapter2={chapter2}
                 courseId={courseId}
                 phase="posttest"
                 sessionId={sessionId}

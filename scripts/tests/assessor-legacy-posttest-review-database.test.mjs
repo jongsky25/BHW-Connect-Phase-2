@@ -22,6 +22,8 @@ beforeAll(async()=>{
   await db.exec(extract('20261012152647_assessor_chapter1_shared_assessment.sql','learner_assessment_private.owner_id'));
   await db.exec(read('supabase/migrations/20261024070200_fb32_personal_test_history.sql'));
   await db.exec(read('supabase/migrations/20261029011353_assessor_legacy_posttest_review.sql'));
+  await db.exec('alter table public.assessor_exam_attempts add column passed boolean, add column passing_percent numeric');
+  await db.exec(read('supabase/migrations/20261222084900_chapter2_saved_review.sql'));
 });
 afterAll(async()=>db.close());
 beforeEach(async()=>{
@@ -79,4 +81,32 @@ it('withholds a changed snapshot and removes its history review link without cha
   await db.exec('reset role;release savepoint history_call');
   expect(rows.find(r=>r.id===uuid(201)).review_attempt_id).toBeNull();
   expect((await db.query('select score_percent from public.assessor_exam_attempts where id=$1',[uuid(201)])).rows[0].score_percent).toBe('50');
+});
+
+it('requires a passing Chapter 2 snapshot and keeps review personal and post-test only',async()=>{
+  await db.exec("update public.training_program_chapters set chapter_key='chapter-2'");
+  const history=async()=> (await call('rpc_my_test_history',1,10)).items.find(r=>r.id===uuid(201));
+  expect((await history()).review_attempt_id).toBeNull();
+  await expect(call('rpc_legacy_assessor_posttest_review',1,201)).rejects.toThrow('unavailable');
+  await db.exec('update public.assessor_exam_attempts set passed=true,passing_percent=80');
+  await expect(call('rpc_legacy_assessor_posttest_review',1,201)).rejects.toThrow('unavailable');
+  await db.exec('update public.assessor_exam_attempts set score_percent=100');
+  expect((await history()).review_attempt_id).toBe(uuid(201));
+  expect((await call('rpc_legacy_assessor_posttest_review',1,201)).chapter_id).toBe(uuid(20));
+  await expect(call('rpc_legacy_assessor_posttest_review',2,201)).rejects.toThrow('unavailable');
+  await expect(call('rpc_legacy_assessor_posttest_review',1,203)).rejects.toThrow('unavailable');
+  await db.exec("update public.training_program_chapters set chapter_key='chapter-3'");
+  await expect(call('rpc_legacy_assessor_posttest_review',1,201)).rejects.toThrow('unavailable');
+});
+
+it('links only the BHW owner’s Chapter 2 final post-test and leaves the baseline private', async()=>{
+  await db.exec("update public.training_program_chapters set chapter_key='chapter-2'");
+  for (const [id,phase] of [[701,'pretest'],[702,'posttest']]) {
+    await db.query('insert into public.course_test_attempts values ($1,$2,$3,$4,50,now())',
+      [uuid(id),uuid(10),uuid(3),phase]);
+  }
+  const {items} = await call('rpc_my_test_history',3,10);
+  expect(items.find(x=>x.id===uuid(701)).review_attempt_id).toBeNull();
+  expect(items.find(x=>x.id===uuid(702)).review_attempt_id).toBe(uuid(702));
+  expect((await call('rpc_my_test_history',1,10)).items.some(x=>x.id===uuid(702))).toBe(false);
 });

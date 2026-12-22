@@ -1,5 +1,6 @@
 'use client';
 
+import {Chapter2Submission} from './chapter2-submission';
 import Link from 'next/link';
 import {AssessmentLanguageNotice} from './assessment-language-notice';
 import {useRouter} from 'next/navigation';
@@ -68,6 +69,7 @@ export function AssessorExam({chapterId,phase,locale,chapterHref}:{chapterId:str
       {phase==='posttest'&&result.passed&&<Link prefetch={false} href={`${chapterHref}/orientation`} className="mt-2 inline-block rounded bg-primary px-4 py-3 font-medium text-on-primary">
         {text('Simulan ang oryentasyon','Start orientation')}
       </Link>}
+      {chapterHref.endsWith('/chapter-2') && phase==='posttest' && result.passed && <Link prefetch={false} href="/my-results" className="block min-h-11 py-3 underline">{text('Balikan ang aking mga resulta','Review my results')}</Link>}
       {result.pretest_late && <p className="text-sm">{text('Naitala ito matapos magsimula ang pag-aaral.','This diagnostic was recorded after study had begun.')}</p>}
     </div>}
     {!attempt && <AssessmentLanguageNotice en={locale === 'en'}/>}
@@ -81,6 +83,7 @@ export function AssessorExam({chapterId,phase,locale,chapterHref}:{chapterId:str
     {attempt && <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
       <p className="text-sm text-ink/70">{attempt.questions.length} {text('tanong','questions')}
         {attempt.passing_percent!==null?` · ${attempt.passing_percent}% ${text('upang pumasa','to pass')}`:''}</p>
+      {chapterHref.endsWith('/chapter-2') && <Chapter2Submission locale={locale} answered={Object.keys(answers).length} total={attempt.questions.length} busy={busy}/>}
       <TestQuestionFields questions={attempt.questions} locale={locale} answers={answers}
         onAnswer={(id,option)=>setAnswers(prev=>({...prev,[id]:option}))} disabled={busy} namePrefix={`assessor-${phase}`} />
       <button type="submit" disabled={busy} className="self-start rounded bg-primary px-4 py-3 font-medium text-on-primary disabled:opacity-60">
