@@ -45,3 +45,33 @@ describe("SpotFeedbackWidget", () => {
     expect(form.get("screenshot")).toBeNull();
   });
 });
+
+it("sends a versioned item reference without the answer or URL parameters", async () => {
+  const path = "/admin/courses/chapter-3-review";
+  const id = "c3-review-1-u10-fil-both-question-3-10-1";
+  window.history.replaceState(null, "", path + "?unit=10&lang=fil&compare=1&unrelated=private");
+  try {
+    render(
+      <NextIntlClientProvider locale="en" messages={en}>
+        <article id={id} data-spot-label="c3-review-1 · Tanong 3.10.1">
+          <div lang="en"><p id="target">Example answer</p></div>
+        </article>
+        <SpotFeedbackWidget />
+      </NextIntlClientProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", {name:"Comment on this page"}));
+    fireEvent.click(screen.getByText("Example answer"));
+    fireEvent.change(screen.getByLabelText("What would you like us to know?"), {target:{value:"Check wording"}});
+    fireEvent.click(screen.getByRole("button", {name:"Send comment"}));
+    await waitFor(()=>expect(fetch).toHaveBeenCalledTimes(1));
+    const form = vi.mocked(fetch).mock.calls[0][1]?.body as FormData;
+    expect(form.get("page_path")).toBe(path);
+    expect(form.get("element_selector")).toBe("#"+id);
+    expect(form.get("element_label")).toBe("c3-review-1 · Tanong 3.10.1 · English");
+    expect(form.get("message")).toBe("Check wording");
+    expect(form.get("screenshot")).toBeNull();
+    expect(capture).not.toHaveBeenCalled();
+  } finally {
+    window.history.replaceState(null, "", "/");
+  }
+});
