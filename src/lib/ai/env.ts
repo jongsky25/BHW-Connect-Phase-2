@@ -13,7 +13,10 @@
 // than the flexibility.
 
 export function getGeminiApiKey(): string | null {
-  const value = process.env.GEMINI_API_KEY;
+  // A cancelled key may still be present in deployment settings. Require
+  // explicit reactivation before allowing any real draft requests.
+  if (process.env.GEMINI_DRAFT_ENABLED !== "1") return null;
+  const value = process.env.GEMINI_API_KEY?.trim();
   return value && value.length > 0 ? value : null;
 }
 

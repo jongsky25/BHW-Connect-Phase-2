@@ -1,3 +1,4 @@
+import { getGeminiApiKey } from "@/lib/ai/env";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
@@ -128,7 +129,7 @@ export default async function AdminDashboardChatGuidePage({
 
         <GapQueueList
           rows={gapRows}
-          aiDraftEnabled={flags.ai_external && flags.ai_gap_draft}
+          aiDraftEnabled={flags.ai_external && flags.ai_gap_draft && getGeminiApiKey() !== null}
           emptyMessage={search ? t("gapQueueEmptySearch", { query: search }) : undefined}
         />
 
