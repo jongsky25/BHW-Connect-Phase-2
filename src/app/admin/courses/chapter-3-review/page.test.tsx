@@ -52,6 +52,8 @@ it.each(['fil','en'] as const)('exposes just one unit at a time to the reviewer 
     const toggle = screen.getByRole('link',{name:/Basahin sa Filipino|Read in English/});
     expect(toggle).toHaveAttribute('href',`/admin/courses/chapter-3-review?unit=${i}&lang=${lang==='fil'?'en':'fil'}`);
     expect(container.querySelector('form,button,input')).toBeNull();
+    expect(container.textContent?.includes('Check safety first')).toBe(lang==='en');
+    expect(container.textContent?.includes('Unahin ang kaligtasan')).toBe(lang==='fil');
     for (const [code,example] of Object.entries(examples)) {
       expect(container.textContent?.includes(example[lang])).toBe(code.startsWith('3.'+i+'.'));
       expect(container.textContent).not.toContain(example[lang==='en'?'fil':'en']);
@@ -81,6 +83,7 @@ it.each(blueprint.modules)('compares the questions, case and every scoring crite
   const scene = draft.orientation.cases[Number(unit)-1];
   for (const language of ['en','fil'] as const) {
     const texts = [...container.querySelectorAll('div[lang="'+language+'"]')].map(n=>n.textContent).join(' ');
+    expect(texts).toContain(language==='en'?'Check safety first':'Unahin ang kaligtasan');
     for (const q of selected) {
       expect(texts).toContain(q.prompt[language]);
       expect(texts).toContain(q.reason[language]);

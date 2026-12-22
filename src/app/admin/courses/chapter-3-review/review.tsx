@@ -168,9 +168,11 @@ export function Chapter3Review({lang, unit, compare = false, feedback = false}: 
       <p>{t(
         `Questions and scoring cases cover ${covered.size} of ${lessonCount} lessons. Each lesson has three draft rating levels and an example of a follow-up that needed a reminder.`,
         `Saklaw ng mga tanong at kaso ang ${covered.size} sa ${lessonCount} aralin. May tatlong mungkahing antas ng marka at halimbawa ng pagsubaybay na nangailangan ng paalala sa bawat aralin.`)}</p>
-      <p className="rounded-lg bg-ink/5 p-3">{t(
-        'Check safety first. Stop if safety or privacy is at risk. A missed critical step means “Not yet” in this draft. If you lack evidence, observe again before rating.',
-        'Unahin ang kaligtasan. Itigil ang gawain kung nanganganib ang kaligtasan o pribadong impormasyon. Sa panukalang ito, “Hindi pa” ang marka kung may nakaligtaang kritikal na hakbang. Kung kulang ang ebidensiya, magmasid muli bago magbigay ng marka.')}</p>
+      <div className="rounded-lg bg-ink/5 p-3">
+        {languages(language => <p>{language==='en'
+          ? 'Check safety first. Stop if safety or privacy is at risk. A missed critical step means “Not yet” in this draft. If you lack evidence, observe again before rating.'
+          : 'Unahin ang kaligtasan. Itigil ang gawain kung nanganganib ang kaligtasan o pribadong impormasyon. Sa panukalang ito, “Hindi pa” ang marka kung may nakaligtaang kritikal na hakbang. Kung kulang ang ebidensiya, magmasid muli bago magbigay ng marka.'}</p>)}
+      </div>
       {current.lessons.map((lesson,i) => {
         const question = items.some(q => q.lesson === lesson.code);
         const hasCase = scene.lesson === lesson.code;
