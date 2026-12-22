@@ -39,9 +39,15 @@ function SourceBlock({block, en}: {block: ManualBlock; en: boolean}) {
 }
 
 export function Chapter1ManualReference({lessonKey, locale}: {lessonKey: string; locale: string}) {
-  const [open, setOpen] = useState(false);
   const reference = chapter1ManualReference(lessonKey);
-  if (!reference) return null;
+  return reference ? <ManualReference locale={locale} reference={reference} /> : null;
+}
+
+export function ManualReference({locale, reference}: {
+  locale: string;
+  reference: NonNullable<ReturnType<typeof chapter1ManualReference>>;
+}) {
+  const [open, setOpen] = useState(false);
   const en = locale === 'en';
   const copy = (fil: string, english: string) => en ? english : fil;
   return <details className="my-4 rounded-xl border border-primary/30 bg-surface p-4 sm:p-6"

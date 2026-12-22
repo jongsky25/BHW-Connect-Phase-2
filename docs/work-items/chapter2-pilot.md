@@ -1,0 +1,11 @@
+# Chapter 2 pilot enhancements
+
+Single coordinator, 22 December 2026. Started on main 9bd1dc6a following the owner's direction to proceed incrementally and merge when ready. [Chapter 1 technical review](c1-pe-6.md) passed. Signed-in participant feedback is still outstanding. No change to qualification, certification, clinical policy or retake rules.
+
+## Audit and 2.1
+
+The Los Baños pilot returned 55 published lesson IDs and keys matching the Chapter 2 release inventory and blueprint. All 55 revision IDs have changed since the September 25 release. Keep the live records intact. A read-only comparison retrieved lesson metadata only. The package validator passed all seven subchapters.
+
+The original 2022 reference manual matched the SHA-256 in the source inventory. Reproduce the extracts with Python, PyMuPDF and scripts/extract-chapter2-manual.py, passing the source PDF path. PDF page 29 corresponds to printed page 18. The four difficult-situation lessons use the whole nine-step section, ending before Quality Service. Explanations are separate from quotations. Both study routes select the lesson by key on the server.
+
+No content load, migration or flag change. Revert the application commit to roll back. PRs carry CI and deployment evidence. Review the [first lesson](https://bhw-connect-phase-2.vercel.app/training/8dfe8b88-84ce-4e60-a353-93031eceda59/chapter-2/1afee142-4b1b-4c28-bf6a-74e78e8458bb/5786c3b0-d533-4ef9-b479-75929c4fbc8b) in both languages with an established account.

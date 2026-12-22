@@ -15,6 +15,7 @@ type ManualContent = {
   sections: ManualSection[];
 };
 const manual = content as ManualContent;
+export const manualSource = manual.source;
 
 // Only explicit Chapter 1 callers enable this. No query, publication or progress write.
 export function chapter1ManualReference(lessonKey: string) {
