@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { feedbackHref } from "@/lib/spot-feedback/chapter3-review";
 import type { SpotFeedbackItem, SpotFeedbackStatus } from "@/lib/spot-feedback/types";
 
 const STATUSES: SpotFeedbackStatus[] = ["new", "in_review", "resolved", "dismissed"];
@@ -98,7 +99,7 @@ export function SpotFeedbackList({ items, admin, status = "", pagePath = "", pag
               </div>
               <time className="text-ink/60" dateTime={item.created_at}>{new Date(item.created_at).toLocaleString()}</time>
             </div>
-            <Link href={item.page_path} className="mt-3 block break-all text-sm text-primary-text underline">{item.page_path}</Link>
+            <Link prefetch={false} href={feedbackHref(item.page_path, item.element_selector)} className="mt-3 block break-all text-sm text-primary-text underline">{item.page_path}</Link>
             {item.element_label || item.element_tag ? (
               <p className="mt-1 text-xs text-ink/60">{t("elementContext", { element: item.element_label || item.element_tag || "" })}</p>
             ) : null}

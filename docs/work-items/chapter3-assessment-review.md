@@ -25,3 +25,11 @@ The follow-up on `fix/chapter3-learner-progression` starts at 8f731d02. See the 
 The old course URL returns to the outline before fetching test data. Opening a lesson no longer checks for a Chapter 3 pretest, even if a shared question bank exists. Chapters 1 and 2 keep their pretest and post-test routes. The manual now limits Chapter 1 learning notes and checkpoint links to Chapter 1.
 
 These changes affect app navigation and progress displays only. Database permissions, submission functions, formal decisions, assessment history and publication are unchanged. Keep confidential forms outside the shared bank. Before opening a Chapter 3 exam, review role-specific question delivery, submission, retakes, study access and credential rules with the final approved materials. Revert this app merge to roll back. No pilot data recovery is needed.
+
+## Bilingual comparison and coverage
+
+The follow-up on `feat/chapter3-review-comparison` starts at a3d7dd04. The merge PR records release checks and deployment. Open [both languages for unit 3.10](https://bhw-connect-phase-2.vercel.app/admin/courses/chapter-3-review?unit=10&lang=en&compare=1) as an active super admin. Check the wording and rationale together, jump to a critical case, or open the lesson criteria below the examples. The coverage count deduplicates lesson numbers across the 24 public questions and 12 cases. Each of the 65 lessons has a draft observation rubric. An example or criterion alone cannot establish competence or approval.
+
+When page feedback is enabled, select the item with the existing comment tool. It records the version, item and language without copying the question or answer into the label. Review comments opens the filtered admin inbox. Its links reconstruct the unit, language view and item from a recognised reference. Comments and optional screenshots follow the existing admin visibility rules. Keep confidential forms and personal information out of both.
+
+No exam, observation, publication or credential changes. No migration, new feedback endpoint, flag change or pilot data load. Revert this app merge to remove the comparison and location links. Existing comments remain accessible by page.

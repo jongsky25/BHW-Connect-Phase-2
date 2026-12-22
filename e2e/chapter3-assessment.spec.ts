@@ -37,6 +37,28 @@ test('the super admin reviews both languages on a phone without publishing', asy
   await expect(page.getByText(proposal.orientation.cases[9].reason.fil)).toBeVisible();
   await expect(page.getByRole('link',{name:'3.10',exact:true})).toHaveAttribute('aria-current','page');
   await expect(page.getByRole('region',{name:'Pagsusuri ng pagsusulit sa Kabanata 3'}).getByRole('button')).toHaveCount(0);
+
+  await page.getByRole('link',{name:'Ihambing ang dalawang wika'}).click();
+  await expect(page).toHaveURL(/unit=10&lang=fil&compare=1$/);
+  const first = page.getByRole('article').first();
+  await expect(first.getByText(proposal.questions[18].prompt.fil,{exact:true})).toBeVisible();
+  await expect(first.getByText(proposal.questions[18].prompt.en,{exact:true})).toBeVisible();
+  // The first explanation was opened in English. Changing display mode
+  // keeps the same question mounted, so the explanation stays open.
+  await expect(first.locator('details')).toHaveJSProperty('open',true);
+  await first.locator('summary').click();
+  await expect(first.locator('details')).toHaveJSProperty('open',false);
+  await first.locator('summary').click();
+  await expect(first.getByText(proposal.questions[18].reason.en,{exact:true})).toBeVisible();
+  await expect(first.getByText(proposal.questions[18].reason.fil,{exact:true})).toBeVisible();
+  await page.getByRole('navigation',{name:'Mga kritikal na kaso'}).getByRole('link',{name:'3.4.4',exact:true}).click();
+  await expect(page).toHaveURL(/unit=4&lang=fil&compare=1#c3-review-1-u4-fil-both-case-3-4-4$/);
+  await expect(page.getByText(proposal.orientation.cases[3].case.fil,{exact:true})).toBeVisible();
+  await expect(page.getByRole('article').last().locator('details[open]')).toHaveCount(0);
+  await expect(page.locator('#coverage details')).toHaveCount(12);
+  await page.locator('#coverage summary').last().click();
+  await expect(page.locator('#coverage details').last().locator('dt')).toHaveCount(3);
+  await expect(page.getByRole('region',{name:'Pagsusuri ng pagsusulit sa Kabanata 3'}).getByRole('button')).toHaveCount(0);
 });
 
 test('ordinary admins cannot retrieve the review content by direct URL', async ({page}) => {
