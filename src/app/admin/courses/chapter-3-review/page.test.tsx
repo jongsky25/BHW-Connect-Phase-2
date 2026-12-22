@@ -4,6 +4,7 @@ import {describeSpot} from '@/lib/spot-feedback/element';
 import {feedbackHref,reviewPath} from '@/lib/spot-feedback/chapter3-review';
 import blueprint from '../../../../../content/training/chapter3-core-competencies/chapter-blueprint.json';
 import {rubrics} from './rubrics';
+import examples from './needs-practice.draft.json';
 import Page from './page';
 import draft from './chapter-3-assessment.draft.json';
 
@@ -51,6 +52,10 @@ it.each(['fil','en'] as const)('exposes just one unit at a time to the reviewer 
     const toggle = screen.getByRole('link',{name:/Basahin sa Filipino|Read in English/});
     expect(toggle).toHaveAttribute('href',`/admin/courses/chapter-3-review?unit=${i}&lang=${lang==='fil'?'en':'fil'}`);
     expect(container.querySelector('form,button,input')).toBeNull();
+    for (const [code,example] of Object.entries(examples)) {
+      expect(container.textContent?.includes(example[lang])).toBe(code.startsWith('3.'+i+'.'));
+      expect(container.textContent).not.toContain(example[lang==='en'?'fil':'en']);
+    }
     for(const q of draft.questions) {
       expect(container.textContent?.includes(q.prompt[lang])).toBe(q.lesson.startsWith('3.'+i+'.'));
     }
@@ -89,8 +94,18 @@ it.each(blueprint.modules)('compares the questions, case and every scoring crite
     expect(rubric[i].objective_index).toBe(i);
     expect(rows[i].textContent).toContain(lesson.code);
     const included = selected.some(q => q.lesson===lesson.code) || lesson.code===scene.lesson;
-    expect(rows[i].textContent?.includes('No public example')).toBe(!included);
+    expect(rows[i].textContent?.includes('Criteria only')).toBe(!included);
     expect(rows[i].querySelectorAll('dt')).toHaveLength(3);
+    const example = examples[lesson.code as keyof typeof examples];
+    for (const language of ['fil','en'] as const) {
+      const levels = rows[i].querySelectorAll('dd');
+      expect(levels[1].querySelector(`[lang="${language}"]`)).toHaveTextContent(example[language]);
+      expect(levels[0]).not.toHaveTextContent(example[language]);
+      expect(levels[2]).not.toHaveTextContent(example[language]);
+      if (lesson.code===scene.lesson) {
+        expect(screen.getAllByRole('article')[2].querySelectorAll('dd')[1]).toHaveTextContent(example[language]);
+      }
+    }
     for (const value of Object.values(rubric[i].levels)) {
       expect(value.trim()).toBeTruthy();
       expect(rows[i].textContent).toContain(value);
@@ -133,4 +148,14 @@ it('keeps explanations open for the same item and closes them for a new case',as
   expect(panels()[3].open).toBe(true);
   rerender(await page('4','fil','1'));
   expect(container.querySelectorAll('article details[open]')).toHaveLength(0);
+});
+
+it('has one distinct draft example per lesson in each language', () => {
+  const codes = blueprint.modules.flatMap(m => m.lessons.map(l => l.code));
+  expect(Object.keys(examples)).toEqual(codes);
+  for (const lang of ['en','fil'] as const) {
+    const texts = Object.values(examples).map(example => example[lang].trim());
+    expect(texts).not.toContain('');
+    expect(new Set(texts).size).toBe(65);
+  }
 });
