@@ -1,3 +1,4 @@
+import { isLessonOnlyChapter } from "../elearning/manual-assessment";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { summariseManualProgress, type ManualProgress } from "./manual-progress";
 
@@ -39,6 +40,10 @@ export async function loadManualProgress(
   if (chapterError) fail("training chapters");
 
   const courseIds = [...new Set((chapters ?? []).map((c) => c.course_id).filter((id): id is string => !!id))];
+  const programKeys = new Map(programs.map(p => [p.id, p.content_key] as const));
+  const testCourseIds = [...new Set((chapters ?? [])
+    .filter(c => !isLessonOnlyChapter(programKeys.get(c.program_id) ?? "", c.chapter_key))
+    .map(c => c.course_id).filter((id): id is string => !!id))];
   const none = { data: [], error: null };
 
   const [courses, modules, progress, attempts, certificates, banks] = await Promise.all([
@@ -49,13 +54,13 @@ export async function loadManualProgress(
     courseIds.length
       ? db.from("course_progress").select("id,course_id,status").eq("bhw_user_id", bhwUserId).in("course_id", courseIds)
       : none,
-    courseIds.length
-      ? db.from("course_test_attempts").select("course_id,phase").eq("bhw_user_id", bhwUserId).in("course_id", courseIds)
+    testCourseIds.length
+      ? db.from("course_test_attempts").select("course_id,phase").eq("bhw_user_id", bhwUserId).in("course_id", testCourseIds)
       : none,
     courseIds.length
       ? db.from("certificates").select("course_id,verification_code").eq("bhw_user_id", bhwUserId).in("course_id", courseIds)
       : none,
-    courseIds.length ? db.rpc("rpc_course_test_bank_available", { p_course_ids: courseIds }) : none,
+    testCourseIds.length ? db.rpc("rpc_course_test_bank_available", { p_course_ids: testCourseIds }) : none,
   ]);
   if (courses.error) fail("chapter courses");
   if (modules.error) fail("subchapters");

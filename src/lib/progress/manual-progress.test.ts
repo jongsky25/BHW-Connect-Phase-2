@@ -193,3 +193,45 @@ describe("summariseManualProgress", () => {
     });
   });
 });
+
+describe("Chapter 3 learner release boundary", () => {
+  function chapter3(over: Partial<ManualProgressInput> = {}) {
+    const source = input();
+    return summariseManualProgress({
+      ...source,
+      chapters: [{ ...source.chapters[1], chapter_key: "chapter-3", position: 2 }],
+      ...over,
+    });
+  }
+
+  it.each(["failed_assessment", "content_completed"])("counts completed lessons without an unavailable %s action", (status) => {
+    const progress = chapter3({
+      completedLessonIds: ["l1", "l2", "l3", "l4", "l5"],
+      courseProgress: [{ course_id: "c1", status }],
+      attempts: [{ course_id: "c1", phase: "posttest" }],
+    });
+    expect(progress.state).toBe("completed");
+    expect(progress.continueTo).toBeNull();
+    expect(progress.chapters[0]).toMatchObject({
+      state: "completed", counts: { done: 5, total: 5 }, steps: [{ key: "lessons", state: "done" }],
+    });
+  });
+
+  it("keeps a learner working on unfinished required lessons even if a bank exists", () => {
+    const progress = chapter3({completedLessonIds: ["l1", "l2", "l3"]});
+    expect(progress.chapters[0].state).toBe("in_progress");
+    expect(progress.chapters[0].steps).toEqual([{key: "lessons", state: "current"}]);
+    expect(progress.continueTo?.href).toBe("/training/p1/chapter-3/m2/l4");
+  });
+
+  it("preserves a recorded certificate", () => {
+    const progress = chapter3({certificates: [{ course_id: "c1", verification_code: "kept" }]});
+    expect(progress.chapters[0]).toMatchObject({state:"certified", certificateCode:"kept"});
+    expect(progress.chapters[0].steps).toContainEqual({key:"certificate", state:"done"});
+  });
+
+  it("does not change another program with the same chapter key", () => {
+    const progress = chapter3({program: {...input().program, content_key: "different-program"}});
+    expect(progress.chapters[0].steps[0]).toEqual({key: "pretest", state: "current"});
+  });
+});

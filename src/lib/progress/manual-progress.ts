@@ -1,3 +1,5 @@
+import { isLessonOnlyChapter } from "../elearning/manual-assessment";
+
 // Learner progress through a training program (the BHW Reference Manual):
 // whole manual → chapter → subchapter → lesson. Pure; the fetcher lives in
 // ./load-manual-progress.ts. Counting rules: docs/bhw-progress-plan.md §5.
@@ -165,20 +167,18 @@ export function summariseManualProgress(input: ManualProgressInput): ManualProgr
     );
     const status = input.courseProgress.find((p) => p.course_id === courseId)?.status ?? null;
     const certificate = input.certificates.find((x) => x.course_id === courseId) ?? null;
-    const hasBank = input.questionBankCourseIds.includes(courseId);
-    const pretest = input.attempts.some((a) => a.course_id === courseId && a.phase === "pretest");
-    const posttest = input.attempts.some((a) => a.course_id === courseId && a.phase === "posttest");
-    // A course_progress row is only created once the BHW opens a lesson, so it
-    // also counts as started — the supervisor view has no resume points.
+    const lessonOnly = isLessonOnlyChapter(input.program.content_key, chapter.chapter_key);
+    const pretest = !lessonOnly && input.attempts.some((a) => a.course_id === courseId && a.phase === "pretest");
+    // The legacy completion RPC marks content_completed even for a chapter
+    // with no learner test. Its required lesson counts drive that chapter.
     const started =
       status === "in_progress" || c.done > 0 || pretest || subchapters.some((s) => s.state === "in_progress");
-
     const certified = !!certificate || status === "certified";
     const state: ProgressState = certified
       ? "certified"
-      : status === "failed_assessment"
+      : !lessonOnly && status === "failed_assessment"
         ? "retake_assessment"
-        : status === "content_completed"
+        : !lessonOnly && status === "content_completed"
           ? "ready_for_assessment"
           : c.total === 0
             ? "coming_soon"
@@ -188,6 +188,18 @@ export function summariseManualProgress(input: ManualProgressInput): ManualProgr
                 ? "in_progress"
                 : "not_started";
 
+    if (lessonOnly) {
+      const steps: ChapterStep[] = [];
+      if (c.total > 0) steps.push({ key: "lessons", state: c.done === c.total ? "done" : "current" });
+      if (certified) steps.push({ key: "certificate", state: "done" });
+      return {
+        ...shell, state, counts: c, href: chapterHref, subchapters, steps,
+        certificateCode: certificate?.verification_code ?? null,
+      };
+    }
+
+    const hasBank = input.questionBankCourseIds.includes(courseId);
+    const posttest = input.attempts.some((a) => a.course_id === courseId && a.phase === "posttest");
     const lessonsDone = (c.total > 0 && c.done === c.total) || status === "content_completed" || certified;
     const assessed = posttest || certified || status === "failed_assessment";
     const steps: ChapterStep[] = [

@@ -1,3 +1,5 @@
+import {isLessonOnlyChapter} from '@/lib/elearning/manual-assessment';
+import {Chapter3NextStep} from '@/components/progress/chapter3-next-step';
 import {LessonPageHeading,type LessonHeadingContext} from '@/components/elearning/lesson-page-heading';
 import {AssessorGuideAccessNotice} from '@/components/elearning/assessor-guide-access-notice';
 import * as Sentry from '@sentry/nextjs';
@@ -151,6 +153,7 @@ export default async function TrainingPage({params,searchParams}:{params:Promise
     // lesson pages need it at most for the pretest redirect target, so load it
     // on demand instead of on every lesson view.
     type AssessmentState={attempts?:Array<{phase:string;state:string;legacy_attempt_id:string|null}>;final_attempts?:Array<{id:string;phase:string}>};
+    const lessonOnly=isLessonOnlyChapter(program.content_key,chapter.chapter_key);
     const chapter1Manual=program.content_key==='bhw-reference-manual' && chapter.chapter_key==='chapter-1';
     let assessmentStateLoad:Promise<AssessmentState|null>|undefined;
     const loadAssessmentState=()=>assessmentStateLoad??=!readOnly && chapter1Manual
@@ -175,7 +178,7 @@ export default async function TrainingPage({params,searchParams}:{params:Promise
         .eq('course_id',course.id).eq('bhw_user_id',actor.id).maybeSingle():{data:null,error:null};
       if(certificateError)throw new Error('Unable to load your certificate');
       const mine=(await myProgress)?.chapters.find(x=>x.id===chapter.id);
-      const testItems=facilitator?await loadChapterTestItems(db,course.id):null;
+      const testItems=facilitator && !lessonOnly?await loadChapterTestItems(db,course.id):null;
       content=<>
         {mine && <section className="flex flex-col gap-4 rounded-xl border border-ink/15 p-5" aria-labelledby="chapter-progress">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -183,7 +186,7 @@ export default async function TrainingPage({params,searchParams}:{params:Promise
             <StatusChip state={mine.state} locale={loc}/>
           </div>
           {mine.counts.total>0 && <ProgressBar counts={mine.counts} state={mine.state} label={chapterTitle} locale={loc} segments={subchapterSegments(mine,loc)}/>}
-          <ChapterSteps steps={mine.steps} locale={loc}/>
+          {lessonOnly ? <Chapter3NextStep chapter={mine} locale={loc}/> : <ChapterSteps steps={mine.steps} locale={loc}/>}
         </section>}
         <div className="grid gap-3">{modules?.filter(m=>m.type!=='quiz').map((m,i)=>{
           const own=lessons?.filter(l=>l.module_id===m.id)??[];
@@ -241,7 +244,7 @@ export default async function TrainingPage({params,searchParams}:{params:Promise
               {legacyPost && !v2Post && <Link prefetch={false} className="ml-4 underline" href={`/courses/${course.id}/assessment/review/${legacyPost.id}`}>{text('Balikan ang dating post-test','Review historical post-test')}</Link>}</>:
               <Link prefetch={false} className="mt-3 inline-block underline" href={assessmentHref}>{text('Tingnan ang pagtatasa','View assessment')}</Link>}
             {!certificate && legacyPost && !v2Post && <Link prefetch={false} className="ml-4 underline" href={`/courses/${course.id}/assessment/review/${legacyPost.id}`}>{text('Balikan ang dating post-test','Review historical post-test')}</Link>}
-            {flags.chapter1_assessment_v2 && chapter1Orientation.editorial_status==='approved' && <Link className="ml-4 underline" href={`/courses/${course.id}/learning-notes`}>
+            {chapter1Manual && flags.chapter1_assessment_v2 && chapter1Orientation.editorial_status==='approved' && <Link className="ml-4 underline" href={`/courses/${course.id}/learning-notes`}>
               {text('Aking mga tala sa pagkatuto','My learning notes')}</Link>}
           </section>}
       </>;
@@ -277,7 +280,7 @@ export default async function TrainingPage({params,searchParams}:{params:Promise
             {!readOnly && <LessonStatus state={started.get(l.id)??(done.has(l.id)?'completed':'not_started')} locale={loc}/>}
           </p>
         </Link></li>)}</ol>;
-        const hasBaseline=readOnly || ['certified','content_completed','failed_assessment'].includes(progress?.status??'')
+        const hasBaseline=!chapter1Intro || readOnly || ['certified','content_completed','failed_assessment'].includes(progress?.status??'')
           || Boolean((await db.from('course_test_attempts').select('id').eq('course_id',course.id)
             .eq('bhw_user_id',actor.id).eq('phase','pretest').limit(1)).data?.length);
         content=<>
@@ -296,7 +299,7 @@ export default async function TrainingPage({params,searchParams}:{params:Promise
       } else {
         // Keep the existing pretest gate. Certified learners can review without retaking tests.
         const achieved=['certified','content_completed','failed_assessment'].includes(progress?.status??'');
-        const pretestGate=!readOnly && (flags.course_sessions || (flags.chapter1_assessment_v2 &&
+        const pretestGate=!lessonOnly && !readOnly && (flags.course_sessions || (flags.chapter1_assessment_v2 &&
           program.content_key==='bhw-reference-manual' && chapter.chapter_key==='chapter-1')) && !achieved;
         const chapter1Flow=facilitator && role==='assessor' && !viewer.isPreview && program.content_key==='bhw-reference-manual'
           && chapter.chapter_key==='chapter-1' && lesson.lesson_key==='communication-clarify';
@@ -368,7 +371,7 @@ export default async function TrainingPage({params,searchParams}:{params:Promise
         const adjacentHref=(id:string)=>`${moduleHref}/${id}${facilitator&&!showGuide?`?view=lesson${mode==='slides'?'&mode=slides':''}`:''}`;
         const lessonHref=(target:CourseLesson)=>`${chapterHref}/${target.module_id}/${target.id}${facilitator&&!showGuide?`?view=lesson${mode==='slides'?'&mode=slides':''}`:''}`;
         const tab=(active:boolean)=>`min-h-[44px] rounded-md px-4 py-2 font-medium ${active?'bg-primary text-on-primary':'border border-ink/20'}`;
-        const checkpoint=chapter1Checkpoints.find(group=>group.after_lesson_key===lesson.lesson_key);
+        const checkpoint=chapter1Manual ? chapter1Checkpoints.find(group=>group.after_lesson_key===lesson.lesson_key) : undefined;
         content=<>
           {chapter1Intro && (viewer.isPreview
             ? <section className="rounded-xl border border-ink/15 p-5"><h2 className="mb-3 text-xl font-semibold">{text(`Panimula sa Aralin ${chapter1Intro.major_lesson}`,`Introduction to Major Lesson ${chapter1Intro.major_lesson}`)}</h2><NotesMarkdown markdown={en?chapter1Intro.body_en:chapter1Intro.body_fil}/></section>
@@ -407,7 +410,7 @@ export default async function TrainingPage({params,searchParams}:{params:Promise
               {text('Opsyonal na maikling pagsasanay','Optional checkpoint practice')} · {checkpoint.key}</Link>}
           {previewChapter1 && checkpoint && <Link className="block rounded-md border border-ink/20 p-4 underline" href={`/courses/${course.id}/assessment/preview?phase=practice&group=${checkpoint.key}`}>
             {text('Silipin ang maikling pagsasanay','Preview checkpoint practice')} · {checkpoint.key}</Link>}
-          {!readOnly && flags.chapter1_assessment_v2 && chapter1Orientation.editorial_status==='approved' &&
+          {!readOnly && chapter1Manual && flags.chapter1_assessment_v2 && chapter1Orientation.editorial_status==='approved' &&
             <Link className="block underline" href={`/courses/${course.id}/learning-notes?scope=lesson:${lesson.lesson_key}`}>
               {text('Opsyonal na tala sa araling ito','Optional note for this lesson')}</Link>}
           <nav className="flex flex-wrap justify-between gap-4" aria-label={text('Paglipat ng aralin','Lesson navigation')}>

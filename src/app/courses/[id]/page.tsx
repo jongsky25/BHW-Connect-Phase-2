@@ -56,8 +56,6 @@ export default async function CourseDetailPage({
     { data: course },
     { data: modules },
     { data: session },
-    { data: testQuestions },
-    { data: testAttempts },
     { data: progress },
     locale,
     tCourses,
@@ -102,21 +100,6 @@ export default async function CourseDetailPage({
           .eq("course_id", id)
           .maybeSingle<{ id: string; lesson_density: LessonDensity }>()
       : Promise.resolve({ data: null }),
-    flags.course_sessions && appUser.role === "bhw"
-      ? supabase
-          .rpc("rpc_course_test_question_delivery", { p_course_id: id })
-          .then(({data,error})=>({data:data as CourseTestQuestion[] | null,error}))
-      : flags.course_sessions ? supabase.from("course_test_questions_current")
-          .select("id,course_id,position,prompt_fil,prompt_en,options")
-          .eq("course_id", id).order("position").returns<CourseTestQuestion[]>()
-        : Promise.resolve({ data: [] as CourseTestQuestion[] }),
-    flags.course_sessions
-      ? supabase
-          .from("course_test_attempts")
-          .select("id, course_id, session_id, phase, score_percent, taken_at")
-          .eq("course_id", id)
-          .returns<CourseTestAttempt[]>()
-      : Promise.resolve({ data: [] as CourseTestAttempt[] }),
     supabase
       .from("course_progress")
       .select("id, status")
@@ -186,6 +169,8 @@ export default async function CourseDetailPage({
   };
 
   const [
+    { data: testQuestions },
+    { data: testAttempts },
     { data: questions },
     { data: visuals },
     { data: audios },
@@ -195,6 +180,22 @@ export default async function CourseDetailPage({
     { data: quizReview },
     reference,
   ] = await Promise.all([
+    // Only pages that survived the manual redirect need test data.
+    flags.course_sessions && appUser.role === "bhw"
+      ? supabase
+          .rpc("rpc_course_test_question_delivery", { p_course_id: id })
+          .then(({data,error})=>({data:data as CourseTestQuestion[] | null,error}))
+      : flags.course_sessions ? supabase.from("course_test_questions_current")
+          .select("id,course_id,position,prompt_fil,prompt_en,options")
+          .eq("course_id", id).order("position").returns<CourseTestQuestion[]>()
+        : Promise.resolve({ data: [] as CourseTestQuestion[] }),
+    flags.course_sessions
+      ? supabase
+          .from("course_test_attempts")
+          .select("id, course_id, session_id, phase, score_percent, taken_at")
+          .eq("course_id", id)
+          .returns<CourseTestAttempt[]>()
+      : Promise.resolve({ data: [] as CourseTestAttempt[] }),
     quizModuleIds.length > 0
       ? supabase
           .from("course_quiz_questions_public")
