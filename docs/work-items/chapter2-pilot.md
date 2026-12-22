@@ -37,3 +37,9 @@ Check [My results](https://bhw-connect-phase-2.vercel.app/my-results) against ex
 The 108-file local regression run passed 998 tests. The manual browser check passed all 110 language and lesson combinations at 320 px and 200% text, loaded six figures and checked 14 accessibility and offline cases. A separate local phone check covered practice, offline messaging and roster filters in both languages and themes. The full migration chain replayed in the disposable Supabase instance in GitHub Actions on e2fee115. No live changes were made during these checks.
 
 The historical media comparison identified six new figures. The preservation helper now verifies those six files and the entire extracted manifest against separate SHA-256 pins before comparing the remaining content. The earlier file pins are unchanged. All 35 local checks in the five related test files passed.
+
+## Drafting dependency and release record
+
+External knowledge-base drafting is paused. The application ignores any stored Gemini key until drafting is explicitly reactivated. Admins can still write and publish entries manually. CI uses a local structured response on its disposable server and checks the real review, publishing, usage and retrieval steps. The workflow change is pinned in `docs/ci-local-drafting-receipt.json` so historical lesson checks can validate the previous workflow without changing their approved inputs.
+
+[PR #527](https://github.com/jongsky25/BHW-Connect-Phase-2/pull/527) tracks the final release checks, migration, deployment and limits of live verification.

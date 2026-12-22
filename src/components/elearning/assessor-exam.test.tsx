@@ -62,6 +62,6 @@ it('preserves choices offline and protects departure up to a confirmed Chapter 2
   }
   fireEvent.click(screen.getByRole('button',{name:'Submit answers'}));
   await screen.findByText('Score: 79%');
-  expect(unload()).toBe(false);
+  await waitFor(()=>expect(unload()).toBe(false));
   expect(screen.queryByText('Review my results')).toBeNull();
 });

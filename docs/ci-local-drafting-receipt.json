@@ -1,0 +1,7 @@
+{
+  "path": ".github/workflows/ci.yml",
+  "predecessor_sha256": "2082486dc631bc54e820b422fdc07523be25dab3d0788ac9f5d33c5c4b3663b7",
+  "successor_sha256": "c7e46aebf6f4df704e4aad66c1f8e3311b653090cdda0f78614f3c3db14fe9b1",
+  "predecessor_block": "      # The seed turns ai_external + ai_gap_draft on, as on the pilot, so\n      # e2e/ai-gap-draft.spec.ts runs its real round trip and needs a provider\n      # key; each run spends a small amount of Gemini quota. GEMINI_MODEL is\n      # optional.\n      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}\n      GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}\n",
+  "successor_block": "      # Playwright validates structured drafting locally. No external key is needed.\n"
+}
