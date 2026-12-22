@@ -1,7 +1,7 @@
 import {afterEach, beforeEach, expect, it, vi} from 'vitest';
 import {cleanup, render, screen} from '@testing-library/react';
 import Page from './page';
-import draft from '../../../../../content/assessor/chapter-3-assessment.draft.json';
+import draft from './chapter-3-assessment.draft.json';
 
 const state = vi.hoisted(() => ({
   user:true, role:'admin', status:'active', password:false, preview:false, enabled:true, rpc:vi.fn(),

@@ -5,7 +5,7 @@ import {expect, it} from 'vitest';
 const read = path => JSON.parse(readFileSync(path,'utf8'));
 const root = 'content/training/chapter3-core-competencies';
 const {modules} = read(root + '/chapter-blueprint.json');
-const draft = read('content/assessor/chapter-3-assessment.draft.json');
+const draft = read('src/app/admin/courses/chapter-3-review/chapter-3-assessment.draft.json');
 const {questions, orientation} = draft;
 const bilingual = pair => {
   expect(pair.en.trim()).toBeTruthy();

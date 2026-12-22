@@ -1,6 +1,6 @@
 import 'server-only';
 import Link from 'next/link';
-import draft from '../../../../../content/assessor/chapter-3-assessment.draft.json';
+import draft from './chapter-3-assessment.draft.json';
 import blueprint from '../../../../../content/training/chapter3-core-competencies/chapter-blueprint.json';
 
 type Language = 'en' | 'fil';

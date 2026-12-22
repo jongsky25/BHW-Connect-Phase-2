@@ -2,7 +2,7 @@ import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {expect, test} from '@playwright/test';
 import {createThrowawayAssessor, getAccessToken, restGet, STABLE_CITY_ADMIN, STABLE_SUPER_ADMIN} from './fixtures/auth';
-import proposal from '../content/assessor/chapter-3-assessment.draft.json';
+import proposal from '../src/app/admin/courses/chapter-3-review/chapter-3-assessment.draft.json';
 import blueprint from '../content/training/chapter3-core-competencies/chapter-blueprint.json';
 
 test('Chapter 3 draft exercises study, threshold, retries and issuance only on disposable Supabase', async ({request}) => {
