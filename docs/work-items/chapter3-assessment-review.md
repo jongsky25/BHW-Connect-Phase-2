@@ -41,3 +41,13 @@ The follow-up on `feat/chapter3-review-comparison` starts at a3d7dd04. The merge
 When page feedback is enabled, select the item with the existing comment tool. It records the version, item and language without copying the question or answer into the label. Review comments opens the filtered admin inbox. Its links reconstruct the unit, language view and item from a recognised reference. Comments and optional screenshots follow the existing admin visibility rules. Keep confidential forms and personal information out of both.
 
 No exam, observation, publication or credential changes. No migration, new feedback endpoint, flag change or pilot data load. Revert this app merge to remove the comparison and location links. Existing comments remain accessible by page.
+
+## Private forms rehearsal
+
+The follow-up on `feat/chapter3-private-forms` starts at 88c1f9e0. See the merge PR for checks. It replaces the shared-bank rehearsal above. It changes no deployed route, migration, permission, course or award. Revert the merge to remove this rehearsal.
+
+Run `node scripts/chapter3-assessor/rehearse.mjs < /private/path/review.xlsx` from the repository root on a controlled machine. Keep the workbook outside the checkout. Use the two English and two Filipino form sheets with IDs A01–A24 and B01–B24 plus the matching Reviewer key. The command checks alignment, public prompt reuse, bilingual choices and whether a fixed position or the first longest or shortest choice can reach the proposed threshold. It uses in-memory PostgreSQL with a reduced platform fixture, prints no questions or keys, and checks rollback. It cannot validate clinical content, translation quality or approval.
+
+CI uses invented questions on disposable Supabase. Both runs exercise the same proposed private bank and study changes, the diagnostic, all 65 lesson completions, qualifying attempts at 19 and 20, six separate critical misses, calibration at 9 and 10, idempotent issuance and learner isolation. The proposed forms share 24 lesson codes in order, two per unit. An unsuccessful qualifying attempt allows a new attempt on the same form. Confirm that retake policy during review. Public orientation cases remain examples. Do not install the fixture or its adapter on the pilot.
+
+Before activation, record the actual content, clinical safety, language, rubric, scoring and release decisions against the exact reviewed materials. Review the final study UI, versioned award rule and any credential display before release. A successful technical rehearsal cannot supply those decisions.
