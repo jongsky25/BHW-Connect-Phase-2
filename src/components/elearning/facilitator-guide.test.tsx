@@ -158,9 +158,23 @@ describe("FacilitatorRoster", () => {
   const indicators = [{ objective_index: 0, observable: "Names the three roles", levels: { kaya_na: "Unprompted", kailangan_practice: "With prompts", hindi_pa: "Needs a demo" } }];
   const rows = [{ id: "b1", name: "Rosa Cruz", unit: "Barangay Uno", lessonsDone: 1, pretest: 60, posttest: null, certified: false }];
 
+  it.each(["fil","en"] as const)("uses scoped lesson follow-up without inventing a Chapter 3 post-test in %s", lang => {
+    const people = [{...rows[0], pretest:null}, {...rows[0], id:"b2", name:"Paz", pretest:null, lessonsDone:2}];
+    render(<FacilitatorRoster monitoring="chapter-3" lang={lang} moduleId="m1" rows={people} indicators={indicators} observations={[]} lessonCount={2}/>);
+    const roster=within(screen.getByRole("list",{name:/Listahan ng mga BHW|BHW roster/}));
+    expect(screen.queryByText(/post-?test/i)).toBeNull();
+    fireEvent.click(screen.getByRole("button",{name:/Lessons remaining|May kulang na aralin/}));
+    expect(roster.getByText("Rosa Cruz")).toBeVisible();
+    expect(roster.queryByText("Paz")).toBeNull();
+    fireEvent.click(screen.getByRole("button",{name:/First observation due|Para sa unang obserbasyon/}));
+    expect(roster.getByText("Paz")).toBeVisible();
+    expect(roster.queryByText("Rosa Cruz")).toBeNull();
+    expect(state.rpc).not.toHaveBeenCalled();
+  });
+
   it("filters Chapter 2 follow-up without counting zero scores as missing", () => {
     const people = [...rows, {...rows[0], id:"b2", name:"Paz", lessonsDone:2, posttest:0}];
-    render(<FacilitatorRoster chapter2 lang="en" moduleId="m1" rows={people} indicators={indicators} observations={[]} lessonCount={2}/>);
+    render(<FacilitatorRoster monitoring="chapter-2" lang="en" moduleId="m1" rows={people} indicators={indicators} observations={[]} lessonCount={2}/>);
     fireEvent.click(screen.getByRole("button",{name:"No recorded post-test (1)"}));
     expect(screen.getByText("Rosa Cruz")).toBeVisible();
     expect(screen.queryByText("Posttest: 0%", {exact:false})).toBeNull();

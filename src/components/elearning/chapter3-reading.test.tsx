@@ -1,3 +1,5 @@
+import {chapter3Practice} from '@/lib/elearning/chapter3-practice';
+import {GuidedPractice} from './guided-practice';
 import {fireEvent, render, screen} from '@testing-library/react';
 import {expect, it} from 'vitest';
 import {chapter3Reading} from '@/lib/elearning/chapter3-reading';
@@ -34,4 +36,22 @@ it.each(['en','fil'])('separates study help and clinical limits from quoted sour
   expect(screen.getByText(/supervised training|aktuwal na pagsasanay/).closest('blockquote')).toBeNull();
   expect(screen.getByText(/Sa pagtibok ng puso/).closest('blockquote')).toBeTruthy();
   expect(screen.getByText(/120, 121, 122/)).toBeVisible();
+});
+
+it.each(['en','fil'])('practises every subchapter with retries and no saved state in %s', locale => {
+  expect(chapter3Practice('__proto__')).toBeUndefined();
+  for (const [i, module] of blueprint.modules.entries()) {
+    const scene = chapter3Practice(module.lessons[0].lesson_key)!;
+    const {unmount} = render(<GuidedPractice locale={locale} chapter={3} first={i+1} cases={[scene]}/>);
+    fireEvent.click(screen.getByText(/Chapter 3 guided practice|Gabay sa pagsasanay sa Kabanata 3/));
+    const radios = screen.getAllByRole('radio');
+    expect(radios).toHaveLength(2);
+    fireEvent.click(radios[1-scene.correct]);
+    expect(screen.getByText(/Try again\.|Subukan muli\./)).toBeVisible();
+    fireEvent.click(radios[scene.correct]);
+    expect(screen.getByText(/1\/1/)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', {name:/Start over|Ulitin/}));
+    expect(screen.getByText(/0\/1/)).toBeVisible();
+    unmount();
+  }
 });

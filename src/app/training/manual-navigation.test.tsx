@@ -132,6 +132,17 @@ describe('manual navigation',()=>{
     expect(screen.getByText('Learner lesson')).toHaveAttribute('data-story-handoff','false');
     expect(state.calls.some(c=>guideTables.includes(c.table))).toBe(false);
   });
+  it.each(['bhw','assessor'])('scopes Chapter 3 practice and monitoring to the existing guide for %s',async role=>{
+    state.role=role;
+    state.rows.training_program_chapters[0].chapter_key='chapter-3';
+    state.rows.course_lessons[0].lesson_key='services-by-facility';
+    render(await page(['chapter-3','m1']));
+    const practice=screen.queryByText('Chapter 3 guided practice');
+    if(role==='assessor')expect(practice).toBeVisible();
+    else expect(practice).toBeNull();
+    expect(state.calls.some(c=>c.table==='users')).toBe(false);
+    expect(screen.queryByRole('link',{name:/Open my chapter preparation/})).toBeNull();
+  });
   it('keeps the story handoff disabled outside Chapter 1',async()=>{
     state.rows.training_program_chapters[0].chapter_key='chapter-2';
     render(await page(['chapter-2','m1','l1']));
