@@ -139,7 +139,7 @@ export function Chapter3Review({lang, unit, compare = false, feedback = false}: 
       </details>
       {source(q.lesson)}
     </article>)}
-    <article className={card} {...spot(itemKey('case',scene.lesson),t('Assessor case','Kaso ng assessor')+' '+scene.lesson)}>
+    <article key={scene.id} className={card} {...spot(itemKey('case',scene.lesson),t('Assessor case','Kaso ng assessor')+' '+scene.lesson)}>
       <h3 className="font-semibold">{t('Assessor case','Kaso ng assessor')} · {scene.lesson} {scene.critical && <span className="text-danger">· {t('Critical','Kritikal')}</span>}</h3>
       {languages(language => <p>{scene.case[language]}</p>)}
       <details>

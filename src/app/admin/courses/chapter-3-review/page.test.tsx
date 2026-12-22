@@ -122,3 +122,15 @@ it('keeps unknown selectors and unrelated feedback on the original path',()=>{
   }
   expect(feedbackHref('/home','#c3-review-1-u3-en-both-case-3-3-6')).toBe('/home');
 });
+
+it('keeps explanations open for the same item and closes them for a new case',async()=>{
+  const {rerender,container}=render(await page('10','en'));
+  const panels = () => container.querySelectorAll<HTMLDetailsElement>('article details');
+  panels()[0].open=true;
+  panels()[3].open=true;
+  rerender(await page('10','fil','1'));
+  expect(panels()[0].open).toBe(true);
+  expect(panels()[3].open).toBe(true);
+  rerender(await page('4','fil','1'));
+  expect(container.querySelectorAll('article details[open]')).toHaveLength(0);
+});
