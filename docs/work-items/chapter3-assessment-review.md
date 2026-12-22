@@ -17,3 +17,11 @@ The Playwright rehearsal sends the sample package and the 65 real lesson keys to
 ## Before activation
 
 Follow the [Chapter 3 adapter checklist](../chapter-1-assessor-c1af-23-adapter-checklist.md). Review the content, safety cases, proposed thresholds and assessment purpose. Keep independent diagnostic and qualifying forms in controlled storage. Resolve BHW routing and retakes before any shared course bank is loaded. Review the study adapter and chapter manifest, the versioned rubric and overall qualification contract, then rehearse on the final definitions. Require the actual review and release decision before activation. Existing achievements and the three-chapter denominator stay intact.
+
+## Learner routing follow-up
+
+The follow-up on `fix/chapter3-learner-progression` starts at 8f731d02. See the merge PR for the exact release and checks. The [Chapter 3 outline](https://bhw-connect-phase-2.vercel.app/training/8dfe8b88-84ce-4e60-a353-93031eceda59/chapter-3) directs a BHW to the first unfinished unit or back to the beginning after the required lessons. Lesson completion and supervised practice remain separate. Existing certificates remain visible. Learner and supervisor progress use required lesson counts even if the generic course status says content completed or failed assessment.
+
+The old course URL returns to the outline before fetching test data. Opening a lesson no longer checks for a Chapter 3 pretest, even if a shared question bank exists. Chapters 1 and 2 keep their pretest and post-test routes. The manual now limits Chapter 1 learning notes and checkpoint links to Chapter 1.
+
+These changes affect app navigation and progress displays only. Database permissions, submission functions, formal decisions, assessment history and publication are unchanged. Keep confidential forms outside the shared bank. Before opening a Chapter 3 exam, review role-specific question delivery, submission, retakes, study access and credential rules with the final approved materials. Revert this app merge to roll back. No pilot data recovery is needed.

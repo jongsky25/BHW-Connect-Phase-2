@@ -2,6 +2,7 @@ import {cleanup,render,screen,within} from '@testing-library/react';
 import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
 import TrainingPage from './[programId]/[[...path]]/page';
 import Catalog from '../courses/page';
+import CoursePage from '../courses/[id]/page';
 import activityCards from '../../../content/training/day1-basic-competencies/modules/01-tungkulin-ng-bhw/activities.json';
 
 const state=vi.hoisted(()=>({failing:'',role:'bhw',preview:false,v2:false,offline:false,status:'certified',locale:'en',calls:[] as Array<{table:string;columns?:string;filters:Array<[string,unknown]>}>,rpcCalls:[] as string[],rows:{} as Record<string,Array<Record<string,unknown>>>}));
@@ -23,7 +24,7 @@ vi.mock('@/lib/supabase/server',()=>({createClient:async()=>({auth:{getUser:asyn
       let rows=state.rows[table]??[];
       rows=rows.filter(r=>call.filters.every(([k,v])=>r[k]===v)&&nonNull.every(k=>r[k]!=null));
       if(table===state.failing)return resolve({data:null,error:{message:'boom'}});
-      resolve({data:single?rows[0]??null:rows,error:null});
+      return resolve({data:single?rows[0]??null:rows,error:null});
     }};return q;
 }})}));
 
@@ -367,5 +368,82 @@ describe('manual navigation',()=>{
   it('renders Filipino chapter and preparation labels',async()=>{
     state.locale='fil';render(await page(['chapter-1']));expect(screen.getByRole('heading',{level:1})).toHaveTextContent('Kabanata 1');
     expect(screen.getByText(/Inihahanda ang maiikling aralin/)).toBeInTheDocument();
+  });
+});
+
+describe('BHW manual Chapter 3 lesson path', () => {
+  beforeEach(() => {
+    state.rows.training_program_chapters = [
+      {...state.rows.training_program_chapters[0], chapter_key:'chapter-3',position:2},
+    ];
+    state.rows.certificates = [];
+    state.rows.course_progress = [];
+    state.rows.course_lessons[0].lesson_key = 'services-by-facility';
+    state.v2 = true;
+  });
+
+  it.each(['1',undefined])('redirects the old course URL before fetching test data (assessment=%s)', async assessment => {
+    await expect(CoursePage({params: Promise.resolve({id:'course'}), searchParams:Promise.resolve({assessment})}))
+      .rejects.toThrow('REDIRECT /training/manual/chapter-3');
+    expect(state.rpcCalls).not.toContain('rpc_course_test_question_delivery');
+    expect(state.calls.some(c=>c.table==='course_test_attempts')).toBe(false);
+  });
+
+  it('opens a first lesson even with a populated shared bank and no diagnostic', async () => {
+    render(await page(['chapter-3','m1','l1']));
+    expect(screen.getByText('Learner lesson')).toBeVisible();
+    expect(state.calls.some(c=>c.table==='course_test_attempts')).toBe(false);
+    expect(state.rpcCalls).not.toContain('rpc_course_test_bank_available');
+    expect(screen.queryByRole('link',{name:/Optional note/})).toBeNull();
+  });
+
+  it.each(['en','fil'])('offers the first unfinished unit and no exams or retakes (%s)', async locale => {
+    state.locale = locale;
+    render(await page(['chapter-3']));
+    expect(screen.getByRole('link',{name:locale==='en'?'Start 3.1 · Roles':'Simulan ang 3.1 · Tungkulin'}))
+      .toHaveAttribute('href','/training/manual/chapter-3/m1');
+    expect(screen.queryByText(/^(pretest|post-test|pre-test|posttest)$/i)).toBeNull();
+    expect(state.rpcCalls).not.toContain('rpc_course_test_bank_available');
+    expect(state.calls.some(c=>c.table==='course_test_attempts')).toBe(false);
+  });
+
+  it.each(['en','fil'])('shows lesson completion with a review link and no pending credential (%s)', async locale => {
+    state.locale = locale;
+    state.rows.course_progress = [{id:'mine',course_id:'course',bhw_user_id:'self',status:'content_completed'}];
+    state.rows.course_lesson_progress = ['l1','l2'].map(lesson_id=>({course_progress_id:'mine',lesson_id}));
+    render(await page(['chapter-3']));
+    expect(screen.getByRole('link',{name:locale==='en'?'Review from 3.1':'Balikan mula sa 3.1'}))
+      .toHaveAttribute('href','/training/manual/chapter-3/m1');
+    expect(screen.queryByText(/ready for assessment|handa na sa pagtatasa|^certificate$|^sertipiko$/i)).toBeNull();
+  });
+
+  it('does not show a shared question bank to a facilitator in Chapter 3', async () => {
+    state.role = 'assessor';
+    state.rows.course_test_questions_current = [];
+    render(await page(['chapter-3']));
+    expect(state.calls.some(c=>c.table==='course_test_questions_current')).toBe(false);
+    expect(screen.queryByRole('link',{name:/Start 3.1/})).toBeNull();
+  });
+
+  it('continues to the first unfinished unit without losing a previous certificate', async () => {
+    state.rows.course_progress = [{id:'mine',course_id:'course',bhw_user_id:'self',status:'certified'}];
+    state.rows.certificates = [{course_id:'course',bhw_user_id:'self',verification_code:'KEPT'}];
+    state.rows.course_lessons[1].module_id = 'm2';
+    state.rows.course_lesson_progress = [{course_progress_id:'mine',lesson_id:'l1'}];
+    render(await page(['chapter-3']));
+    expect(screen.getByRole('link',{name:'Continue 3.2 · UHC'})).toHaveAttribute('href','/training/manual/chapter-3/m2');
+    expect(screen.getByRole('link',{name:'View certificate'})).toHaveAttribute('href','/certificates/KEPT');
+  });
+
+  it('still delivers Chapter 2 questions on the assessment URL', async () => {
+    state.rows.training_program_chapters[0].chapter_key='chapter-2';
+    await CoursePage({params:Promise.resolve({id:'course'}),searchParams:Promise.resolve({assessment:'1'})});
+    expect(state.rpcCalls).toContain('rpc_course_test_question_delivery');
+    expect(state.calls.some(c=>c.table==='course_test_attempts')).toBe(true);
+  });
+
+  it('still requires the Chapter 2 pretest for a new learner', async () => {
+    state.rows.training_program_chapters[0].chapter_key='chapter-2';
+    await expect(page(['chapter-2','m1','l1'])).rejects.toThrow('REDIRECT /courses/course?assessment=1');
   });
 });

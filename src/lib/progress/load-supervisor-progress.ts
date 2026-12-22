@@ -1,3 +1,4 @@
+import { isLessonOnlyChapter } from "../elearning/manual-assessment";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { summariseManualProgress, type ManualProgress, type ManualProgressInput } from "./manual-progress";
 
@@ -70,6 +71,9 @@ export async function loadSupervisorProgress(
   if (chapterError) fail("training chapters");
 
   const courseIds = [...new Set((chapters ?? []).map((c) => c.course_id).filter((id): id is string => !!id))];
+  const testCourseIds = [...new Set((chapters ?? [])
+    .filter(c => !isLessonOnlyChapter(program.content_key, c.chapter_key))
+    .map(c => c.course_id).filter((id): id is string => !!id))];
   const bhwIds = bhws.map((b) => b.id);
   const none = { data: [], error: null };
   const perBhw = courseIds.length > 0 && bhwIds.length > 0;
@@ -80,7 +84,7 @@ export async function loadSupervisorProgress(
       courseIds.length
         ? db.from("course_modules").select("id,course_id,position,type,title_fil,title_en").in("course_id", courseIds)
         : none,
-      courseIds.length ? db.from("course_test_questions_current").select("course_id").in("course_id", courseIds) : none,
+      testCourseIds.length ? db.from("course_test_questions_current").select("course_id").in("course_id", testCourseIds) : none,
     ]);
     if (courses.error) fail("chapter courses");
     if (modules.error) fail("subchapters");
@@ -113,11 +117,11 @@ export async function loadSupervisorProgress(
           .in("course_id", courseIds)
           .in("bhw_user_id", bhwIds)
       : none,
-    perBhw
+    testCourseIds.length && bhwIds.length
       ? db
           .from("course_test_attempts")
           .select("course_id,bhw_user_id,phase")
-          .in("course_id", courseIds)
+          .in("course_id", testCourseIds)
           .in("bhw_user_id", bhwIds)
       : none,
     perBhw
