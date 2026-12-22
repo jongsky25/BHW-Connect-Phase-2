@@ -11,7 +11,7 @@ vi.mock('next-intl/server',()=>({getLocale:async()=>state.locale,getTranslations
 vi.mock('@/lib/flags/get-flags',()=>({getFeatureFlags:async()=>({elearning:true,course_sessions:true,chapter1_assessment_v2:state.v2,offline_pwa:state.offline})}));
 vi.mock('@/lib/supabase/app-user',()=>({getAppUser:async()=>({id:'self',role:state.role,status:'active'}),forwardedAppUser:()=>null,APP_USER_HEADER:'x-app-user',APP_FLAGS_HEADER:'x-app-flags'}));
 vi.mock('next/headers',()=>({headers:async()=>new Headers(state.preview?{'x-app-preview':'1','x-app-effective-role':'bhw'}:{}),cookies:async()=>({get:()=>undefined,getAll:()=>[]})}));
-vi.mock('@/components/elearning/manual-lesson',()=>({ManualLesson:({storyQuestionHandoff,readOnly,nextLessonHref,returnHref}:{storyQuestionHandoff?:boolean;readOnly:boolean;nextLessonHref?:string;returnHref?:string})=><div data-story-handoff={String(storyQuestionHandoff)} data-next-lesson={nextLessonHref} data-return-href={returnHref}>{readOnly?'Admin preview':'Learner lesson'}</div>}));
+vi.mock('@/components/elearning/manual-lesson',()=>({ManualLesson:({reading,storyQuestionHandoff,readOnly,nextLessonHref,returnHref}:{reading?:{term:{label:string}};storyQuestionHandoff?:boolean;readOnly:boolean;nextLessonHref?:string;returnHref?:string})=><div data-term={reading?.term.label} data-story-handoff={String(storyQuestionHandoff)} data-next-lesson={nextLessonHref} data-return-href={returnHref}>{readOnly?'Admin preview':'Learner lesson'}</div>}));
 vi.mock('@sentry/nextjs',()=>({captureException:vi.fn()}));
 vi.mock('@/lib/supabase/server',()=>({createClient:async()=>({auth:{getUser:async()=>({data:{user:{id:'auth'}}}),getClaims:async()=>({data:{claims:{sub:'auth'}}})},rpc:async(name:string)=>{state.rpcCalls.push(name);return {data:name==='rpc_learner_assessment_state'?{attempts:[],final_attempts:[]}:
   [...new Set((state.rows.course_test_questions_current??[]).map(row=>row.course_id))].map(course_id=>({course_id})),error:state.preview && name==='rpc_learner_assessment_state'?{message:'BHW-only RPC'}:null}},from:(table:string)=>{
@@ -122,6 +122,26 @@ describe('manual navigation',()=>{
   it('subchapter contains only its lesson links',async()=>{
     render(await page(['chapter-1','m1']));expect(screen.getByRole('link',{name:/1. HEPO/})).toHaveAttribute('href','/training/manual/chapter-1/m1/l1');
     expect(screen.queryByText('Learner lesson')).not.toBeInTheDocument();
+  });
+  it.each(['en','fil'])('serves Chapter 3 reading help on its existing lesson URL (%s)',async locale=>{
+    state.locale=locale;
+    state.rows.training_program_chapters[0].chapter_key='chapter-3';
+    state.rows.course_lessons[0].lesson_key='services-by-facility';
+    render(await page(['chapter-3','m1','l1']));
+    expect(screen.getByText('Learner lesson')).toHaveAttribute('data-term','Primary care facility');
+    expect(screen.getByText('Learner lesson')).toHaveAttribute('data-story-handoff','false');
+    expect(state.calls.some(c=>guideTables.includes(c.table))).toBe(false);
+  });
+  it.each(['bhw','assessor'])('scopes Chapter 3 practice and monitoring to the existing guide for %s',async role=>{
+    state.role=role;
+    state.rows.training_program_chapters[0].chapter_key='chapter-3';
+    state.rows.course_lessons[0].lesson_key='services-by-facility';
+    render(await page(['chapter-3','m1']));
+    const practice=screen.queryByText('Chapter 3 guided practice');
+    if(role==='assessor')expect(practice).toBeVisible();
+    else expect(practice).toBeNull();
+    expect(state.calls.some(c=>c.table==='users')).toBe(false);
+    expect(screen.queryByRole('link',{name:/Open my chapter preparation/})).toBeNull();
   });
   it('keeps the story handoff disabled outside Chapter 1',async()=>{
     state.rows.training_program_chapters[0].chapter_key='chapter-2';

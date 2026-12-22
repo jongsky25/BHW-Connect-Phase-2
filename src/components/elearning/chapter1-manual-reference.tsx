@@ -71,7 +71,10 @@ export function ManualReference({locale, reference, topicPages}: {
         'The quotation below keeps the manual’s original Filipino, including when English is selected. Line wrapping and table layout are adjusted for reading on a phone.')}</p>
       {topicPages && <aside className="rounded-lg border border-ink/25 p-4 space-y-2">
         <strong>{copy('Panimulang sipi lamang', 'Introductory excerpt only')}</strong>
-        <p>{copy('Ang mga lumang pamamaraan at dosis ay hindi kasama sa sipi. Sundin ang kasalukuyang patnubay ng inyong health team at ang saklaw ng iyong pagsasanay.',
+        <p>{reference.sections[0]?.id.startsWith('3.') ? copy(
+          'Para sa pag-aaral ang sipi mula sa 2022. Sundin ang kasalukuyang gabay ng inyong health team para sa mga serbisyo, iskedyul at pamamaraan. Kailangan pa rin ang aktuwal na pagsasanay na may gabay.',
+          'This 2022 excerpt is for study. Check current services, schedules and procedures with your health team. Practical skills still require supervised training.'
+        ) : copy('Ang mga lumang pamamaraan at dosis ay hindi kasama sa sipi. Sundin ang kasalukuyang patnubay ng inyong health team at ang saklaw ng iyong pagsasanay.',
           'Older procedures and doses are omitted. Follow your health team’s current guidance and stay within your training.')}</p>
         <p>{copy('Paksa sa orihinal na PDF', 'Topic in the original PDF')}: {topicPages.join(', ')}</p>
       </aside>}

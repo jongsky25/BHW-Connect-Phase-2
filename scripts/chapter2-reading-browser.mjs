@@ -6,7 +6,9 @@ import {readFileSync} from 'node:fs';
 import {resolve, join} from 'node:path';
 const root = resolve(import.meta.dirname, '..');
 const fixture = join(root, 'scripts/tests/fixtures/chapter1-manual');
-const manual = JSON.parse(readFileSync(join(root, 'content/training/chapter2-common-competencies/chapter-blueprint.json')));
+const chapter3 = process.argv.includes('--chapter3');
+const directory = chapter3 ? 'chapter3-core-competencies' : 'chapter2-common-competencies';
+const manual = JSON.parse(readFileSync(join(root, 'content/training', directory, 'chapter-blueprint.json')));
 const server = await createServer({configFile: false, root: fixture, publicDir: join(root, 'public'),
   resolve: {alias: [{find: 'next/image', replacement: join(fixture, 'image.tsx')}, {find: /^@\//, replacement: `${root}/src/`}]},
   esbuild: {jsx: 'automatic'}, server: {host: '127.0.0.1', port: 0}, logLevel: 'error'});
@@ -22,7 +24,7 @@ try {
   let cases = 0;
   const sources = new Set();
   for (const locale of ['en','fil']) for (const m of manual.modules) for (const lesson of m.lessons) {
-    await page.goto(base + 'chapter2.html?locale=' + locale + '&lesson=' + lesson.lesson_key);
+    await page.goto(base + 'chapter2.html?chapter=' + (chapter3 ? 3 : 2) + '&locale=' + locale + '&lesson=' + lesson.lesson_key);
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
     await expect(page.locator('main > details > summary')).toHaveCount(2);
     for (const summary of await page.locator('main > details > summary').all()) {
@@ -48,7 +50,7 @@ try {
     cases++;
   }
   expect(errors).toEqual([]);
-  expect(cases).toBe(110);
-  expect(sources.size).toBe(6);
-  console.log('Passed 110 phone layouts, six figures, and 14 accessibility and offline checks.');
+  expect(cases).toBe(chapter3 ? 130 : 110);
+  expect(sources.size).toBe(chapter3 ? 0 : 6);
+  console.log('Passed', cases, 'phone layouts,', sources.size, 'figures and', manual.modules.length * 2, 'accessibility and offline checks.');
 } finally { await browser?.close(); await server.close(); }

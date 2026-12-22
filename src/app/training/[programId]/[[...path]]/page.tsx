@@ -8,6 +8,9 @@ import {getLocale} from 'next-intl/server';
 import {notFound,redirect} from 'next/navigation';
 import {Breadcrumbs} from '@/components/breadcrumbs';
 import {LessonAssetFigure} from '@/components/elearning/lesson-asset-figure';
+import {GuidedPractice} from '@/components/elearning/guided-practice';
+import {chapter3Practice} from '@/lib/elearning/chapter3-practice';
+import {chapter3Reading} from '@/lib/elearning/chapter3-reading';
 import {chapter2Reading} from '@/lib/elearning/chapter2-reading';
 import {ManualLesson} from '@/components/elearning/manual-lesson';
 import {ChapterTestInsights,LessonFacilitatorGuide,SubchapterFacilitatorGuide,type SubchapterGuideView} from '@/components/elearning/facilitator-guide';
@@ -263,6 +266,10 @@ export default async function TrainingPage({params,searchParams}:{params:Promise
           lessonHref:id=>`${moduleHref}/${id}`,includeRoster:guideView==='bhws',
           includeVisuals:guideView==='competency' && subchapter.id==='5a915215-7237-4211-a189-8d75664d05b6'}):null;
         if(guide)intro=text('Pumili ng bahagi ng gabay o buksan ang BHW Slides.','Choose a guide section or open BHW Slides.');
+        const monitoring = program.content_key==='bhw-reference-manual' &&
+          (chapter.chapter_key==='chapter-2' || chapter.chapter_key==='chapter-3') ? chapter.chapter_key : undefined;
+        const scene = guide && guideView==='learning' && monitoring==='chapter-3' && own.length
+          ? chapter3Practice(own[0].lesson_key) : undefined;
         const lessonCards=<ol className="grid gap-3">{own.map((l,i)=><li key={l.id}><Link className={card} prefetch={false} href={guide?`${moduleHref}/${l.id}?view=lesson&mode=slides`:`${moduleHref}/${l.id}`}>
           <h2 className="font-semibold">{i+1}. {title(l)}</h2>
           <p className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
@@ -274,8 +281,11 @@ export default async function TrainingPage({params,searchParams}:{params:Promise
           || Boolean((await db.from('course_test_attempts').select('id').eq('course_id',course.id)
             .eq('bhw_user_id',actor.id).eq('phase','pretest').limit(1)).data?.length);
         content=<>
-          {guide ? <SubchapterFacilitatorGuide chapter2={program.content_key==='bhw-reference-manual' && chapter.chapter_key==='chapter-2'} lang={loc} moduleId={subchapter.id} objectives={en?subchapter.objectives_en??[]:subchapter.objectives_fil??[]}
-            view={guideView} href={moduleHref} slidesContent={lessonCards} {...guide}/> : <>
+          {guide ? <>
+            {scene && <GuidedPractice key={subchapter.id} locale={loc} chapter={3} first={subchapter.position+1} cases={[scene]}/>}
+            <SubchapterFacilitatorGuide monitoring={monitoring} lang={loc} moduleId={subchapter.id} objectives={en?subchapter.objectives_en??[]:subchapter.objectives_fil??[]}
+            view={guideView} href={moduleHref} slidesContent={lessonCards} {...guide}/>
+          </> : <>
             {mine && mine.counts.total>0 && <ProgressBar counts={mine.counts} state={mine.state} locale={loc} label={text(`Progreso sa ${title(subchapter)}`,`Progress in ${title(subchapter)}`)}/>}
             {chapter1Intro && hasBaseline && (viewer.isPreview
               ? <section className="rounded-xl border border-ink/15 p-5"><h2 className="mb-3 text-xl font-semibold">{text(`Panimula sa Aralin ${chapter1Intro.major_lesson}`,`Introduction to Major Lesson ${chapter1Intro.major_lesson}`)}</h2><NotesMarkdown markdown={en?chapter1Intro.body_en:chapter1Intro.body_fil}/></section>
@@ -382,7 +392,9 @@ export default async function TrainingPage({params,searchParams}:{params:Promise
             </section>}
             <LessonFacilitatorGuide lang={loc} activities={lessonActivities(activityNotes.data?.activities??[],lesson.lesson_key)} notesMarkdown={notes?(en?notes.notes_en:notes.notes_fil):null}
               indicators={notes?.observation_indicators??[]} objectives={(en?lesson.objectives_en:lesson.objectives_fil)??[]}/>
-          </> : <ManualLesson chapter2={program.content_key==='bhw-reference-manual' && chapter.chapter_key==='chapter-2'?chapter2Reading(lesson.lesson_key):undefined} showManualReference={program.content_key==='bhw-reference-manual' && chapter.chapter_key==='chapter-1'} storyQuestionHandoff={program.content_key==='bhw-reference-manual' && chapter.chapter_key==='chapter-1'} data={{title_fil:program.title_fil,title_en:program.title_en,chapters:[],lessons:[{...lesson,revision}],completed:completed??[],resumes:resumeResult.data??[]}}
+          </> : <ManualLesson reading={program.content_key!=='bhw-reference-manual' ? undefined
+            : chapter.chapter_key==='chapter-2' ? chapter2Reading(lesson.lesson_key)
+            : chapter.chapter_key==='chapter-3' ? chapter3Reading(lesson.lesson_key) : undefined} showManualReference={program.content_key==='bhw-reference-manual' && chapter.chapter_key==='chapter-1'} storyQuestionHandoff={program.content_key==='bhw-reference-manual' && chapter.chapter_key==='chapter-1'} data={{title_fil:program.title_fil,title_en:program.title_en,chapters:[],lessons:[{...lesson,revision}],completed:completed??[],resumes:resumeResult.data??[]}}
           modules={[subchapter as CourseModule]} lessonId={lesson.id} baseHref={moduleHref} locale={en?'en':'fil'} readOnly={readOnly} lessonNumber={lessonIndex+1} lessonCount={own.length}
           returnHref={chapter1Flow?`${moduleHref}/${lesson.id}?view=run${context}`:facilitator?`${moduleHref}?view=slides`:undefined}
           initialMode={facilitator && mode==='slides'?'slides':undefined}
