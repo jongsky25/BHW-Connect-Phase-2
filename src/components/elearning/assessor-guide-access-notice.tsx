@@ -1,11 +1,11 @@
 import Link from 'next/link';
 
 /** Explains reference access; permission remains a server-side action check. */
-export function AssessorGuideAccessNotice({programId,chapterKey,locale}:{
-  programId:string;chapterKey:string;locale:'en'|'fil';
+export function AssessorGuideAccessNotice({programId,chapterKey,locale,chapter3Released=false}:{
+  programId:string;chapterKey:string;chapter3Released?:boolean;locale:'en'|'fil';
 }) {
   const en=locale==='en';
-  const studyAvailable=chapterKey==='chapter-1'||chapterKey==='chapter-2';
+  const studyAvailable=chapterKey==='chapter-1'||chapterKey==='chapter-2'||(chapterKey==='chapter-3'&&chapter3Released);
   return <section className="mt-4 space-y-3 border-t border-ink/15 pt-4" aria-labelledby="assessor-guide-access-title">
     <h3 id="assessor-guide-access-title" className="font-semibold">{en?'Guide access and assessment eligibility':'Pagbukas ng gabay at pahintulot sa pagtatasa'}</h3>
     <p className="text-sm">{en

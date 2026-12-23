@@ -6,7 +6,7 @@ import {useState} from 'react';
 import {createClient} from '@/lib/supabase/client';
 
 export type QualificationState={status:'active'|'suspended'|'revoked'|'in_progress'|'unavailable';
-  next_step:string;issued_at?:string;curriculum_version?:string;rubric_version?:string;orientation_version?:string};
+  next_step:string;issued_at?:string;reviewer_name?:string;issuer_name?:string;curriculum_version?:string;rubric_version?:string;orientation_version?:string};
 
 export function AssessorQualificationCard({chapterId,chapterTitle,chapterHref,locale,state}:{chapterId:string;chapterTitle:string;chapterHref:string;locale:string;state:QualificationState}){
   const en=locale==='en';
@@ -41,6 +41,10 @@ export function AssessorQualificationCard({chapterId,chapterTitle,chapterHref,lo
     <h2 className="text-lg font-semibold">{chapterTitle}</h2>
     <p className="mt-2 font-medium">{text(...status[state.status])}</p>
     {state.issued_at&&<p className="mt-2 text-sm">{text('Ibinigay noong','Issued')} {new Date(state.issued_at).toLocaleDateString(en?'en-PH':'fil-PH')}</p>}
+    {state.issuer_name && state.reviewer_name && <dl className="mt-3 space-y-2 text-sm">
+      <div><dt>{text('Awtorisadong tagasuri','Authorized reviewer')}</dt><dd className="font-semibold">{state.reviewer_name}</dd></div>
+      <div><dt>{text('Tagapagbigay ng sertipiko sa pilot','Pilot certificate issuer')}</dt><dd className="font-semibold">{state.issuer_name}</dd></div>
+    </dl>}
     {state.curriculum_version&&<p className="mt-1 text-sm">{text('Kurikulum','Curriculum')}: {state.curriculum_version} · {text('Rubrik','Rubric')}: {state.rubric_version}</p>}
     {state.orientation_version&&<p className="mt-1 text-sm">{text('Oryentasyon','Orientation')}: {state.orientation_version}</p>}
     <p className="mt-3 text-sm">{text(step[0],step[1])}</p>

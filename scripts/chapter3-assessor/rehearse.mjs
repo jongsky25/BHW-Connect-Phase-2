@@ -40,7 +40,11 @@ try {
   const {pretest,posttest} = readForms(workbook);
   validateForms({pretest,posttest}, blueprint, draft);
   const privateCases = process.argv.includes('--private-calibration') || !!workbook.getWorksheet('Private calibration');
-  const orientation = privateCases ? readCalibration(workbook,draft.orientation) : draft.orientation;
+  const orientation = privateCases ? readCalibration(workbook,draft.orientation) : {
+    ...draft.orientation, cases:draft.orientation.cases.map(({lesson,indicator,critical,correct,reason,case:scenario},i) => ({
+      id:'c3v2-case-'+String(i+1).padStart(2,'0'),lesson,indicator,critical,correct,reason,case:scenario,
+    })),
+  };
   const payload = Buffer.from(JSON.stringify({
     version: 'c3-assessor-v2', passing_percent: draft.passing_percent, orientation,
     lessons, pretest, posttest,
@@ -49,7 +53,8 @@ try {
   await platform(db);
   step = 'rehearsal';
   const sql = read('e2e/fixtures/chapter3-assessment.sql')
-    .replace('__ADAPTER__', () => read('scripts/chapter3-assessor/forms.sql'))
+    .replace('__OFFLINE_PLATFORM__', () => read('supabase/migrations/20261223020600_chapter3_private_assessor.sql'))
+    .replace('__INSTALL__', () => read('scripts/chapter3-assessor/install.sql'))
     .replaceAll('__ACTOR_ID__', actor).replace('__PACKAGE__',payload);
   await db.exec(sql);
   step = 'rollback';
