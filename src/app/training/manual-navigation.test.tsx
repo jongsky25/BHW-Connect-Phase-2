@@ -5,6 +5,7 @@ import Catalog from '../courses/page';
 import CoursePage from '../courses/[id]/page';
 import activityCards from '../../../content/training/day1-basic-competencies/modules/01-tungkulin-ng-bhw/activities.json';
 
+const staff=vi.hoisted(()=>({released:false}));
 const state=vi.hoisted(()=>({failing:'',role:'bhw',preview:false,v2:false,offline:false,status:'certified',locale:'en',calls:[] as Array<{table:string;columns?:string;filters:Array<[string,unknown]>}>,rpcCalls:[] as string[],rows:{} as Record<string,Array<Record<string,unknown>>>}));
 vi.mock('next/navigation',()=>({redirect:(url:string)=>{throw new Error('REDIRECT '+url)},notFound:()=>{throw new Error('NOT_FOUND')},useRouter:()=>({push:vi.fn(),refresh:vi.fn()})}));
 vi.mock('@/lib/assessor/load-rollout',()=>({loadAssessorRollout:async()=>({uiVisible:false})}));
@@ -14,7 +15,8 @@ vi.mock('@/lib/supabase/app-user',()=>({getAppUser:async()=>({id:'self',role:sta
 vi.mock('next/headers',()=>({headers:async()=>new Headers(state.preview?{'x-app-preview':'1','x-app-effective-role':'bhw'}:{}),cookies:async()=>({get:()=>undefined,getAll:()=>[]})}));
 vi.mock('@/components/elearning/manual-lesson',()=>({ManualLesson:({reading,storyQuestionHandoff,readOnly,nextLessonHref,returnHref}:{reading?:{term:{label:string}};storyQuestionHandoff?:boolean;readOnly:boolean;nextLessonHref?:string;returnHref?:string})=><div data-term={reading?.term.label} data-story-handoff={String(storyQuestionHandoff)} data-next-lesson={nextLessonHref} data-return-href={returnHref}>{readOnly?'Admin preview':'Learner lesson'}</div>}));
 vi.mock('@sentry/nextjs',()=>({captureException:vi.fn()}));
-vi.mock('@/lib/supabase/server',()=>({createClient:async()=>({auth:{getUser:async()=>({data:{user:{id:'auth'}}}),getClaims:async()=>({data:{claims:{sub:'auth'}}})},rpc:async(name:string)=>{state.rpcCalls.push(name);return {data:name==='rpc_learner_assessment_state'?{attempts:[],final_attempts:[]}:
+vi.mock('@/lib/supabase/server',()=>({createClient:async()=>({auth:{getUser:async()=>({data:{user:{id:'auth'}}}),getClaims:async()=>({data:{claims:{sub:'auth'}}})},rpc:async(name:string)=>{state.rpcCalls.push(name);return {data:name==='rpc_assessor_qualification_state'&&staff.released?
+  {status:'in_progress',next_step:'pretest',curriculum_version:'c3-assessor-v2',rubric_version:'c3-assessor-v2'}:name==='rpc_learner_assessment_state'?{attempts:[],final_attempts:[]}:
   [...new Set((state.rows.course_test_questions_current??[]).map(row=>row.course_id))].map(course_id=>({course_id})),error:state.preview && name==='rpc_learner_assessment_state'?{message:'BHW-only RPC'}:null}},from:(table:string)=>{
   const call={table,columns:'',filters:[] as Array<[string,unknown]>};state.calls.push(call);
   let single=false;
@@ -54,6 +56,14 @@ describe('manual navigation',()=>{
     expect(screen.getByRole('link',{name:locale==='en'?'Check my certification requirements':'Tingnan ang mga kailangan sa aking sertipikasyon'})).toHaveAttribute('href','/training/manual/assessor/qualifications#chapter-1');
     expect(screen.getByText(locale==='en'?/Reading it does not save/:/Hindi nito sine-save/)).toBeInTheDocument();
     expect(state.rpcCalls.every(name=>name==='rpc_learner_assessment_state')).toBe(true);
+  });
+  it('links a released Chapter 3 guide to personal study',async()=>{
+    state.role='assessor';state.rows.training_program_chapters[0].chapter_key='chapter-3';
+    staff.released=true;
+    try {
+      render(await page(['chapter-3','m1']));
+      expect(screen.getByRole('link',{name:'Open my chapter preparation'})).toHaveAttribute('href','/training/manual/assessor/chapter-3');
+    } finally { staff.released=false; }
   });
   it.each(['chapter-2','chapter-3'])('keeps guide requirements in %s without inventing personal study support',async chapterKey=>{
     state.role='assessor';state.rows.training_program_chapters[0].chapter_key=chapterKey;

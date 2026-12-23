@@ -48,3 +48,14 @@ it('limits Chapter 3 links to the released study version',async()=>{
   expect(ready.container.querySelector('a[href="/training/manual/assessor/chapter-3#assessor-study-progress"]')).toBeInTheDocument();
   chapter3.gate=null;
 });
+
+it.each(['en','fil'])('shows the pilot reviewer and issuer from the holder’s qualification (%s)',async locale=>{
+  state.locale=locale;
+  chapter3.gate={status:'active',next_step:'qualified',curriculum_version:'c3-assessor-v2',
+    rubric_version:'c3-assessor-v2',orientation_version:'c3-assessor-v2',reviewer_name:'Test reviewer',issuer_name:'Test issuer'};
+  try {
+    render(await page());
+    expect(screen.getByText(locale==='en'?'Authorized reviewer':'Awtorisadong tagasuri').nextElementSibling).toHaveTextContent('Test reviewer');
+    expect(screen.getByText(locale==='en'?'Pilot certificate issuer':'Tagapagbigay ng sertipiko sa pilot').nextElementSibling).toHaveTextContent('Test issuer');
+  } finally {chapter3.gate=null;}
+});

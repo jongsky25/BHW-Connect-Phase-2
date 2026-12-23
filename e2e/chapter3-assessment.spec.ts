@@ -5,7 +5,7 @@ import {createThrowawayAssessor, getAccessToken, restGet, STABLE_CITY_ADMIN, STA
 import proposal from '../src/app/admin/courses/chapter-3-review/chapter-3-assessment.draft.json';
 import blueprint from '../content/training/chapter3-core-competencies/chapter-blueprint.json';
 
-test('Chapter 3 draft exercises study, threshold, retries and issuance only on disposable Supabase', async ({request}) => {
+test('Chapter 3 release exercises study, threshold, retries and issuance only on disposable Supabase', async ({request}) => {
   expect(new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).origin).toMatch(/^http:\/\/(127\.0\.0\.1|localhost):54321$/);
   const token = await getAccessToken(request, STABLE_CITY_ADMIN.username, STABLE_CITY_ADMIN.password);
   const assessor = await createThrowawayAssessor(request, token, '00000000-0000-0000-0000-000000000004');
@@ -29,7 +29,8 @@ test('Chapter 3 draft exercises study, threshold, retries and issuance only on d
     lessons, pretest: form('A'), posttest: form('B'),
   })).toString('base64');
   const sql = readFileSync('e2e/fixtures/chapter3-assessment.sql','utf8')
-    .replace('__ADAPTER__', () => readFileSync('scripts/chapter3-assessor/forms.sql','utf8'))
+    .replace('__OFFLINE_PLATFORM__','')
+    .replace('__INSTALL__', () => readFileSync('scripts/chapter3-assessor/install.sql','utf8'))
     .replaceAll('__ACTOR_ID__',actor.id).replace('__PACKAGE__',payload);
   const out = execFileSync('docker',['exec','-i','supabase_db_bhw-connect-phase-2','psql','-U','postgres','-d','postgres','-v','ON_ERROR_STOP=1','-At'],
     {input:sql,encoding:'utf8',timeout:30000});

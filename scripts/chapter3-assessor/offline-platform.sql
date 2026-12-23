@@ -20,3 +20,8 @@ insert into org_units select id,id::text||'.' from (values ('00000000-0000-0000-
 insert into users select '00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001',
   'assessor','active',id,'candidate' from org_units;
 insert into users select gen_random_uuid(),gen_random_uuid(),'admin','active',id,'admin.city.stable' from org_units;
+create table public.super_admin_personas(persona_user_id uuid primary key);
+create schema assessor_rollout_private;
+create table assessor_rollout_private.overall_award_contracts(
+  program_id uuid primary key,rule_version text,chapter_requirements jsonb,
+  review_reference text,enabled boolean,issuer_snapshot jsonb);

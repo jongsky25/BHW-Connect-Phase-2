@@ -1,9 +1,9 @@
--- Disposable Supabase only. Nothing from this proposed adapter is installed by migrations.
+-- Disposable Supabase only. Exercise the migrated adapter with a private package and roll back.
 begin;
 select set_config('request.jwt.claim.sub', auth_user_id::text, true)
   from public.users where id='__ACTOR_ID__';
 
-__ADAPTER__
+__OFFLINE_PLATFORM__
 
 do $$
 declare
@@ -48,27 +48,31 @@ begin
       values(lesson_id_local,'local',repeat('a',64),'[{}]','[{}]','[]','[]',author) returning id into revision;
     update public.course_lessons set published_revision_id=revision where id=lesson_id_local;
   end loop;
-  insert into assessor_private.exam_requirements(chapter_key,curriculum_version,required_lessons,minimum_questions,passing_percent)
-    select 'chapter-3',payload->>'version',jsonb_agg(l-'index'),24,(payload->>'passing_percent')::numeric
-    from jsonb_array_elements(payload->'lessons') l;
-  insert into assessor_private.orientation_units(chapter_key,curriculum_version,orientation_version,title,guide,lessons,cases,passing_count)
-    values('chapter-3',payload->>'version',payload->>'version',unit->'title',unit->'guide',unit->'lessons',unit->'cases',(unit->>'passing_count')::int);
+  payload := payload || jsonb_build_object('reviewer','Test reviewer','workbook_sha256',repeat('b',64),
+    'issuer',jsonb_build_object('organization','Test pilot','signatory','Test issuer','title','Pilot issuer'));
+  __INSTALL__
+  update assessor_private.chapter3_releases set enabled=false where chapter_id=chapter;
+  if public.rpc_assessor_qualification_state(chapter)->>'status' is distinct from 'unavailable'
+    then raise exception 'paused chapter exposed'; end if;
+  begin
+    perform public.rpc_assessor_exam_open(chapter,'pretest');
+    raise exception 'paused exam opened';
+  exception when raise_exception then
+    if sqlerrm <> 'qualifying exam unavailable for this chapter' then raise; end if;
+  end;
+  update assessor_private.chapter3_releases set enabled=true where chapter_id=chapter;
   if has_table_privilege('authenticated','assessor_private.chapter3_form_items','select')
     or has_table_privilege('anon','assessor_private.chapter3_form_items','select')
     or has_function_privilege('authenticated','assessor_private.chapter3_form(uuid,text,text)','execute')
     then raise exception 'private forms accessible'; end if;
   foreach form_phase in array array['pretest','posttest'] loop
     begin
+      delete from assessor_private.chapter3_form_items where chapter_id=chapter and phase=form_phase;
       perform public.rpc_assessor_exam_open(chapter,'pretest');
-      raise exception 'opened an incomplete bank';
+      raise exception 'opened an incomplete pair';
     exception when raise_exception then
       if sqlerrm <> 'reviewed chapter exam bank unavailable' then raise; end if;
     end;
-    insert into assessor_private.chapter3_form_items(chapter_id,curriculum_version,phase,position,lesson_code,
-      prompt_en,prompt_fil,options,correct_option_index)
-      select chapter,payload->>'version',form_phase,n-1,q->>'lesson',q->'prompt'->>'en',q->'prompt'->>'fil',
-        q->'options',(q->>'correct_option_index')::int
-      from jsonb_array_elements(payload->form_phase) with ordinality qs(q,n);
   end loop;
   begin
     update assessor_private.chapter3_form_items set options=jsonb_set(options,'{0,correct}','true')
@@ -178,6 +182,7 @@ begin
       case when n<>target then c->>'correct' when c->>'correct'='kaya_na' then 'hindi_pa' else 'kaya_na' end))
       into answers from jsonb_array_elements(unit->'cases') with ordinality cs(c,n);
     result := public.rpc_assessor_orientation_submit(chapter,answers,true);
+    if result->'feedback' is distinct from '[]'::jsonb then raise exception 'private calibration key leaked'; end if;
     if (result->>'correct_count')::int is distinct from 11 or result->>'passed' is distinct from 'false'
       or exists(select 1 from public.assessor_chapter_qualifications where chapter_id=chapter)
       then raise exception 'critical miss did not block qualification'; end if;
@@ -188,6 +193,7 @@ begin
         when c->>'correct'='kaya_na' then 'hindi_pa' else 'kaya_na' end))
       into answers from jsonb_array_elements(unit->'cases') with ordinality cs(c,n);
     result := public.rpc_assessor_orientation_submit(chapter,answers,true);
+    if result->'feedback' is distinct from '[]'::jsonb then raise exception 'private calibration key leaked'; end if;
     if (result->>'correct_count')::int is distinct from target or (result->>'passed')::boolean is distinct from (target=10)
       then raise exception 'unexpected orientation result'; end if;
     if (select count(*) from public.assessor_chapter_qualifications where chapter_id=chapter and assessor_user_id=actor)
@@ -195,6 +201,9 @@ begin
   end loop;
   if public.rpc_assessor_qualification_state(chapter)->>'next_step' is distinct from 'qualified'
     then raise exception 'unexpected qualification state'; end if;
+  result := public.rpc_assessor_qualification_state(chapter);
+  if result->>'issuer_name' is distinct from 'Test issuer' or result->>'reviewer_name' is distinct from 'Test reviewer'
+    then raise exception 'missing issuer or reviewer'; end if;
   receipt:=public.rpc_assessor_qualification_ensure(chapter);
   if receipt is null or receipt is distinct from public.rpc_assessor_qualification_ensure(chapter)
     or (select count(*) from public.assessor_chapter_qualifications where chapter_id=chapter)<>1

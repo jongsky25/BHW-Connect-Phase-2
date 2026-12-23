@@ -112,6 +112,8 @@ begin
  insert into assessor_private.orientation_units(chapter_key,curriculum_version,orientation_version,title,guide,lessons,cases,passing_count)
  select 'chapter-3','local-c3','local-c3',title,guide,lessons,cases,passing_count
  from assessor_private.orientation_units where chapter_key='chapter-2';
+ insert into assessor_private.chapter3_releases(chapter_id,curriculum_version,reviewer,issuer,workbook_sha256,enabled)
+ values(chapter3,'local-c3','Test reviewer','Test issuer',repeat('a',64),true);
  update public.training_program_chapters set availability='available' where id=chapter3;
  state := public.rpc_assessor_qualification_state(chapter3);
  if state->>'status'<>'in_progress' or state->>'next_step'<>'pretest' then

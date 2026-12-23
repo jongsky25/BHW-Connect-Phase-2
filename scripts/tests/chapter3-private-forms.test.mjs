@@ -73,3 +73,8 @@ it('requires distinct, bilingual, correctly mapped calibration scenarios', () =>
     cell.value=original;
   }
 });
+
+it('cannot release public practice data or a different workbook', async()=>{
+  const {preparePilotRelease} = await import('../chapter3-assessor/release.mjs');
+  await expect(preparePilotRelease(Buffer.from(JSON.stringify(draft)),{})).rejects.toThrow('Unrecognized review workbook');
+});

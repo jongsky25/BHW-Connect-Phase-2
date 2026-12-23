@@ -1,6 +1,7 @@
 import {isLessonOnlyChapter} from '@/lib/elearning/manual-assessment';
 import {Chapter3NextStep} from '@/components/progress/chapter3-next-step';
 import {LessonPageHeading,type LessonHeadingContext} from '@/components/elearning/lesson-page-heading';
+import {chapter3Step} from '@/lib/assessor/chapter3-study';
 import {AssessorGuideAccessNotice} from '@/components/elearning/assessor-guide-access-notice';
 import * as Sentry from '@sentry/nextjs';
 import Link from 'next/link';
@@ -420,6 +421,15 @@ export default async function TrainingPage({params,searchParams}:{params:Promise
       }
     }
   }
+  // Only the manual outline and Chapter 3 guide need its private study link.
+  const staffChapter=role==='assessor' && actor.role==='assessor' && !viewer.isPreview &&
+    program.content_key==='bhw-reference-manual' && (!chapter || chapter.chapter_key==='chapter-3')
+    ? chapters?.find(c=>c.chapter_key==='chapter-3' && c.availability==='available' && c.course_id) : null;
+  let chapter3Released=false;
+  if(staffChapter){
+    const {data,error}=await db.rpc('rpc_assessor_qualification_state',{p_chapter_id:staffChapter.id});
+    chapter3Released=!error && !!chapter3Step(data);
+  }
   return <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-10 sm:px-6">
     <Breadcrumbs items={crumbs}/>{headingContext
       ?<LessonPageHeading title={heading} context={headingContext} locale={loc} intro={intro}/>
@@ -427,8 +437,8 @@ export default async function TrainingPage({params,searchParams}:{params:Promise
     {role==='assessor' && !viewer.isPreview && program.content_key==='bhw-reference-manual' && <aside className="rounded-xl border border-primary/30 p-4">
       <h2 className="font-semibold">{text('Pag-aaral para maging assessor','Study to become an assessor')}</h2>
       <p className="mt-1 text-sm">{text('Aralin ang buong kabanata at i-save ang sarili mong progreso. Hindi kailangan ng praktikal na pagtatasa ng ibang assessor.','Study the full chapter and save your own progress. No practical assessment by another assessor is required.')}</p>
-      {chapter && <AssessorGuideAccessNotice programId={programId} chapterKey={chapter.chapter_key} locale={loc}/>}
-      <div className="mt-3 flex flex-wrap gap-3">{chapters?.filter(c=>c.availability==='available' && c.course_id && ['chapter-1','chapter-2'].includes(c.chapter_key)).map(c=><Link key={c.id} prefetch={false} className="rounded border px-4 py-3 underline" href={`${base}/assessor/${c.chapter_key}`}>{text('Pag-aralan: ','Study: ')}{title(c)}</Link>)}</div>
+      {chapter && <AssessorGuideAccessNotice chapter3Released={chapter3Released} programId={programId} chapterKey={chapter.chapter_key} locale={loc}/>}
+      <div className="mt-3 flex flex-wrap gap-3">{chapters?.filter(c=>c.availability==='available' && c.course_id && (['chapter-1','chapter-2'].includes(c.chapter_key) || (c.chapter_key==='chapter-3' && chapter3Released))).map(c=><Link key={c.id} prefetch={false} className="rounded border px-4 py-3 underline" href={`${base}/assessor/${c.chapter_key}`}>{text('Pag-aralan: ','Study: ')}{title(c)}</Link>)}</div>
       {chapters?.some(c=>c.chapter_key==='chapter-1' && c.availability==='available' && c.course_id) &&
         <Link prefetch={false} className="mt-3 inline-block rounded border border-primary px-4 py-3 underline" href={`${base}/assessor/workspace`}>{text('Working area ng Kabanata 1','Chapter 1 working area')}</Link>}
     </aside>}
