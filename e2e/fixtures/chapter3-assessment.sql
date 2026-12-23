@@ -90,6 +90,11 @@ begin
   exception when raise_exception then
     if sqlerrm <> 'take the diagnostic pretest first' then raise; end if;
   end;
+  result := public.rpc_assessor_qualification_state(chapter);
+  if result->>'next_step' is distinct from 'pretest' or result->>'status' is distinct from 'in_progress'
+    or result->>'curriculum_version' is distinct from 'c3-assessor-v2'
+    or result->>'rubric_version' is distinct from 'c3-assessor-v2'
+    then raise exception 'incompatible study release'; end if;
   diagnostic := public.rpc_assessor_exam_open(chapter,'pretest');
   if jsonb_array_length(diagnostic->'questions')<>24 or diagnostic::text like '%correct_option_index%'
     or diagnostic is distinct from public.rpc_assessor_exam_open(chapter,'pretest') then
@@ -112,6 +117,8 @@ begin
   exception when raise_exception then
     if sqlerrm <> 'diagnostic pretest already submitted' then raise; end if;
   end;
+  if public.rpc_assessor_qualification_state(chapter)->>'next_step' is distinct from 'study'
+    then raise exception 'diagnostic did not unlock study'; end if;
   for lesson_id_local,revision in
     select l.id,l.published_revision_id from public.course_lessons l join public.course_modules m on m.id=l.module_id
     where m.course_id=course
@@ -122,6 +129,8 @@ begin
     raise exception 'incomplete study record';
   end if;
   foreach target in array array[19,20] loop
+    if public.rpc_assessor_qualification_state(chapter)->>'next_step' is distinct from 'posttest'
+      then raise exception 'qualifying attempt unavailable'; end if;
     attempt := public.rpc_assessor_exam_open(chapter,'posttest');
     if jsonb_array_length(attempt->'questions')<>24 or attempt::text like '%correct_option_index%'
       or exists(select 1 from jsonb_array_elements(diagnostic->'questions') a,
@@ -148,6 +157,15 @@ begin
   exception when raise_exception then
     if sqlerrm <> 'qualifying exam already passed' then raise; end if;
   end;
+  result := public.rpc_assessor_qualification_state(chapter);
+  if result->>'next_step' is distinct from 'orientation_lessons'
+    or result->>'orientation_version' is distinct from 'c3-assessor-v2'
+    then raise exception 'orientation release mismatch'; end if;
+  result := public.rpc_assessor_orientation_state(chapter);
+  if jsonb_array_length(result->'lessons') is distinct from 6 or jsonb_array_length(result->'cases') is distinct from 12
+    or (select count(*) from jsonb_array_elements(result->'cases') c where c->>'critical'='true')<>6
+    or exists(select 1 from jsonb_array_elements(result->'cases') c where c ?| array['correct','reason'])
+    then raise exception 'orientation payload or key exposure'; end if;
   for item in select value from jsonb_array_elements(unit->'lessons') loop
     perform public.rpc_assessor_orientation_lesson_complete(chapter,item->>'id');
   end loop;
@@ -157,7 +175,7 @@ begin
     where (c->>'critical')::boolean
   loop
     select jsonb_agg(jsonb_build_object('id',c->>'id','rating',
-      case when n=target then 'kailangan_practice' else c->>'correct' end))
+      case when n<>target then c->>'correct' when c->>'correct'='kaya_na' then 'hindi_pa' else 'kaya_na' end))
       into answers from jsonb_array_elements(unit->'cases') with ordinality cs(c,n);
     result := public.rpc_assessor_orientation_submit(chapter,answers,true);
     if (result->>'correct_count')::int is distinct from 11 or result->>'passed' is distinct from 'false'
@@ -166,7 +184,8 @@ begin
   end loop;
   foreach target in array array[9,10] loop
     select jsonb_agg(jsonb_build_object('id',c->>'id','rating',
-      case when n in (1,2) or (target=9 and n=5) then 'hindi_pa' else c->>'correct' end))
+      case when n not in (1,2) and (target<>9 or n<>5) then c->>'correct'
+        when c->>'correct'='kaya_na' then 'hindi_pa' else 'kaya_na' end))
       into answers from jsonb_array_elements(unit->'cases') with ordinality cs(c,n);
     result := public.rpc_assessor_orientation_submit(chapter,answers,true);
     if (result->>'correct_count')::int is distinct from target or (result->>'passed')::boolean is distinct from (target=10)
@@ -174,6 +193,8 @@ begin
     if (select count(*) from public.assessor_chapter_qualifications where chapter_id=chapter and assessor_user_id=actor)
       <> (case when target=10 then 1 else 0 end) then raise exception 'incorrect automatic issuance'; end if;
   end loop;
+  if public.rpc_assessor_qualification_state(chapter)->>'next_step' is distinct from 'qualified'
+    then raise exception 'unexpected qualification state'; end if;
   receipt:=public.rpc_assessor_qualification_ensure(chapter);
   if receipt is null or receipt is distinct from public.rpc_assessor_qualification_ensure(chapter)
     or (select count(*) from public.assessor_chapter_qualifications where chapter_id=chapter)<>1

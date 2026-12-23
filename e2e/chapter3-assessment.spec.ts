@@ -19,8 +19,13 @@ test('Chapter 3 draft exercises study, threshold, retries and issuance only on d
     options: [1,2,3].map(n => ({en: `${phase} option ${n}`, fil: `${phase} sagot ${n}`})),
     correct_option_index: (i + (phase === 'A' ? 0 : 1)) % 3,
   }));
+  const orientation = {...proposal.orientation, cases:proposal.orientation.cases.map(({indicator,critical,lesson},i) => ({
+    id:'c3v2-case-'+String(i+1).padStart(2,'0'),indicator,critical,lesson,
+    case:{en:'Case '+i,fil:'Kaso '+i},correct:['kaya_na','hindi_pa','kailangan_practice'][i%3],
+    reason:{en:'Test explanation',fil:'Paliwanag sa pagsubok'},
+  }))};
   const payload = Buffer.from(JSON.stringify({
-    version: proposal.version, passing_percent: proposal.passing_percent, orientation: proposal.orientation,
+    version: 'c3-assessor-v2', passing_percent: proposal.passing_percent, orientation,
     lessons, pretest: form('A'), posttest: form('B'),
   })).toString('base64');
   const sql = readFileSync('e2e/fixtures/chapter3-assessment.sql','utf8')

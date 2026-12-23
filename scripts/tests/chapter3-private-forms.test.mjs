@@ -1,7 +1,7 @@
 // @vitest-environment node
 import {describe, it, expect} from 'vitest';
 import ExcelJS from 'exceljs';
-import {readForms,validateForms} from '../chapter3-assessor/validate.mjs';
+import {readCalibration,readForms,validateForms} from '../chapter3-assessor/validate.mjs';
 import blueprint from '../../content/training/chapter3-core-competencies/chapter-blueprint.json';
 import draft from '../../src/app/admin/courses/chapter-3-review/chapter-3-assessment.draft.json';
 
@@ -50,4 +50,26 @@ it('aligns both language sheets with each key and rejects shifted rows', () => {
   expect(readForms(workbook)).toEqual(forms);
   workbook.getWorksheet('B Filipino').getCell('A4').value = 'B02';
   expect(() => readForms(workbook)).toThrow('Misaligned rows');
+});
+
+it('requires distinct, bilingual, correctly mapped calibration scenarios', () => {
+  const wb = new ExcelJS.Workbook();
+  const read = () => readCalibration(wb,draft.orientation);
+  expect(read).toThrow();
+  const sheet = wb.addWorksheet('Private calibration');
+  draft.orientation.cases.forEach((item,i) => {
+    sheet.getRow(4+i).values = ['c3v2-case-'+String(i+1).padStart(2,'0'),item.lesson,
+      item.critical?'Yes':'No','English '+i,'Filipino '+i,'kaya_na','Explanation','Paliwanag'];
+  });
+  const result=read();
+  expect(result.cases).toHaveLength(12);
+  expect(result.cases[0].indicator).toBe(draft.orientation.cases[0].indicator);
+  expect(result.cases[0]).not.toHaveProperty('anchor');
+  for (const [address,value] of [['B4','wrong'],['C4','Yes'],['E4','Filipino 1'],['D4',draft.orientation.cases[2].case.en],['F4','other'],['H4','']]) {
+    const cell=sheet.getCell(address);
+    const original=cell.value;
+    cell.value=value;
+    expect(read).toThrow();
+    cell.value=original;
+  }
 });

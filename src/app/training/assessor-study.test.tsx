@@ -258,3 +258,69 @@ it('keeps the progress shortcut on a nested Chapter 2 lesson in its own chapter'
  expect(screen.queryByRole('link',{name:'Chapter 1 working area'})).toBeNull();
  expect(state.calls).not.toContain('rpc_assessor_qualification_ensure');
 });
+
+describe('Chapter 3 private assessor path',()=>{
+  const version='c3-assessor-v2';
+  const chapter='chapter-3';
+  const root='/training/manual/assessor/chapter-3';
+  const status={status:'in_progress',curriculum_version:version,rubric_version:version};
+  beforeEach(async()=>{
+    const {chapter3Modules}=await import('@/lib/assessor/chapter3-study');
+    state.rows.training_program_chapters[0]={...state.rows.training_program_chapters[0],chapter_key:chapter,position:2,id:'ch3'};
+    state.rows.assessor_exam_attempts=[];
+    state.rows.course_modules=chapter3Modules.map((m,position)=>({
+      id:'m'+position,course_id:'course',position,title_en:m.title.en,title_fil:m.title.fil,
+    }));
+    state.rows.course_lessons=chapter3Modules.flatMap((m,i)=>m.required_lesson_keys.map((key,position)=>({
+      id:key,module_id:'m'+i,lesson_key:key,position,required:true,published_revision_id:'revision-'+key,title_en:key,title_fil:key,
+    })));
+    state.rows.course_lesson_revisions=[{id:'revision-services-by-facility',lesson_id:'services-by-facility'}];
+    state.qualification={...status,next_step:'pretest'};
+  });
+  it.each([{status:'unavailable'},{...status,next_step:'study',rubric_version:'old'},
+    {...status,next_step:'pretest',curriculum_version:'c3-review-1'},
+    {...status,status:'suspended',next_step:'contact_admin'},
+    {...status,next_step:'orientation_lessons',orientation_version:'old'}])('rejects unconfigured or incompatible staff rules %j',async value=>{
+    state.qualification=value;
+    await expect(page(['exam','pretest'],chapter)).rejects.toThrow('NOT_FOUND');
+    expect(state.calls).not.toContain('assessor_exam_attempts');
+  });
+  it.each(['en','fil'])('offers a diagnostic only after the private version is installed (%s)',async locale=>{
+    state.locale=locale;
+    render(await page([],chapter));
+    expect(screen.getByRole('link',{name:locale==='en'?'Take the diagnostic pretest':'Kunin ang diagnostic pretest'})).toHaveAttribute('href',root+'/exam/pretest');
+    expect(screen.queryByText('services-by-facility')).toBeNull();
+    await expect(page(['m0','services-by-facility'],chapter)).rejects.toThrow('REDIRECT '+root+'/exam/pretest');
+    await expect(page(['exam','posttest'],chapter)).rejects.toThrow('REDIRECT '+root);
+    render(await page(['exam','pretest'],chapter));
+    expect(screen.getByText('Existing exam')).toBeInTheDocument();
+  });
+  it.each(['unpublished','optional','ambiguous'])('keeps a chapter with an %s lesson closed',async mode=>{
+    const lesson=state.rows.course_lessons[64];
+    if(mode==='unpublished')lesson.published_revision_id=null;
+    if(mode==='optional')lesson.required=false;
+    if(mode==='ambiguous')state.rows.course_lessons.push({...lesson,id:'copy'});
+    await expect(page(['exam','pretest'],chapter)).rejects.toThrow('NOT_FOUND');
+  });
+  it('uses personal study and requires all 65 current revisions before the post-test',async()=>{
+    const actor={assessor_user_id:'self',chapter_id:'ch3'};
+    state.rows.assessor_exam_attempts=[{...actor,id:'diagnostic',curriculum_version:version,phase:'pretest',status:'submitted',passed:false,score_percent:100}];
+    state.qualification={...status,next_step:'study'};
+    const reader=render(await page(['m0','services-by-facility'],chapter));
+    expect(screen.getByText('Study reader')).toHaveAttribute('data-chapter','ch3');
+    reader.unmount();
+    state.rows.assessor_lesson_progress=state.rows.course_lessons.map(lesson=>({
+      ...actor,lesson_id:lesson.id,revision_id:lesson.published_revision_id,
+    }));
+    state.qualification={...status,next_step:'posttest'};
+    state.rows.assessor_lesson_progress[64].revision_id='old';
+    const incomplete=render(await page(['exam','posttest'],chapter));
+    expect(screen.queryByText('Existing exam')).toBeNull();
+    incomplete.unmount();
+    state.rows.assessor_lesson_progress[64].revision_id=state.rows.course_lessons[64].published_revision_id;
+    render(await page(['exam','posttest'],chapter));
+    expect(screen.getByText('Existing exam')).toBeInTheDocument();
+    expect(state.calls).not.toContain('course_test_questions');
+    expect(state.calls).not.toContain('course_test_attempts');
+  });
+});
