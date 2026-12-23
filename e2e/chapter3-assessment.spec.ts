@@ -1,9 +1,8 @@
+import proposal from '../src/app/admin/courses/chapter-3-review/chapter-3-assessment.draft.json';
 import {execFileSync} from 'node:child_process';
-import {readFileSync} from 'node:fs';
 import {expect, test} from '@playwright/test';
 import {createThrowawayAssessor, getAccessToken, restGet, STABLE_CITY_ADMIN, STABLE_SUPER_ADMIN} from './fixtures/auth';
-import proposal from '../src/app/admin/courses/chapter-3-review/chapter-3-assessment.draft.json';
-import blueprint from '../content/training/chapter3-core-competencies/chapter-blueprint.json';
+import {chapterThreeSql} from './fixtures/chapter3-package';
 
 test('Chapter 3 release exercises study, threshold, retries and issuance only on disposable Supabase', async ({request}) => {
   expect(new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).origin).toMatch(/^http:\/\/(127\.0\.0\.1|localhost):54321$/);
@@ -11,27 +10,7 @@ test('Chapter 3 release exercises study, threshold, retries and issuance only on
   const assessor = await createThrowawayAssessor(request, token, '00000000-0000-0000-0000-000000000004');
   const [actor] = await restGet(request, token, `users?select=id&username=eq.${assessor.username}`) as Array<{id:string}>;
   expect(actor.id).toMatch(/^[a-f0-9-]{36}$/);
-  const lessons = blueprint.modules.flatMap((m, position) => m.lessons.map((l, index) => ({position,index,key:l.lesson_key})));
-  // Never put real forms or keys into CI. The lesson pairing alone is shared.
-  const form = (phase: string) => proposal.questions.map(({lesson}, i) => ({
-    lesson,
-    prompt: {en: `${phase} question ${i}`, fil: `${phase} tanong ${i}`},
-    options: [1,2,3].map(n => ({en: `${phase} option ${n}`, fil: `${phase} sagot ${n}`})),
-    correct_option_index: (i + (phase === 'A' ? 0 : 1)) % 3,
-  }));
-  const orientation = {...proposal.orientation, cases:proposal.orientation.cases.map(({indicator,critical,lesson},i) => ({
-    id:'c3v2-case-'+String(i+1).padStart(2,'0'),indicator,critical,lesson,
-    case:{en:'Case '+i,fil:'Kaso '+i},correct:['kaya_na','hindi_pa','kailangan_practice'][i%3],
-    reason:{en:'Test explanation',fil:'Paliwanag sa pagsubok'},
-  }))};
-  const payload = Buffer.from(JSON.stringify({
-    version: 'c3-assessor-v2', passing_percent: proposal.passing_percent, orientation,
-    lessons, pretest: form('A'), posttest: form('B'),
-  })).toString('base64');
-  const sql = readFileSync('e2e/fixtures/chapter3-assessment.sql','utf8')
-    .replace('__OFFLINE_PLATFORM__','')
-    .replace('__INSTALL__', () => readFileSync('scripts/chapter3-assessor/install.sql','utf8'))
-    .replaceAll('__ACTOR_ID__',actor.id).replace('__PACKAGE__',payload);
+  const sql = chapterThreeSql(actor.id);
   const out = execFileSync('docker',['exec','-i','supabase_db_bhw-connect-phase-2','psql','-U','postgres','-d','postgres','-v','ON_ERROR_STOP=1','-At'],
     {input:sql,encoding:'utf8',timeout:30000});
   expect(out).toContain('Chapter 3 rehearsal rolled back');
