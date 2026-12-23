@@ -60,3 +60,33 @@ export function readForms(workbook) {
   };
   return {pretest:form('A',0),posttest:form('B',24)};
 }
+
+// The public cases establish the reviewed indicator and criticality for each
+// unit. Private scenarios and their answers come only from the review copy.
+export function readCalibration(workbook, orientation) {
+  const sheet = workbook.getWorksheet('Private calibration');
+  if (sheet?.rowCount !== 15) throw new Error('Expected twelve private cases');
+  const normalize = value => {
+    if (typeof value !== 'string' || !value.trim()) throw new Error('Missing case translation');
+    return value.normalize('NFKC').replace(/[^\p{L}\p{N}]/gu,'').toLowerCase();
+  };
+  const prompts = new Set(orientation.cases.flatMap(item => Object.values(item.case).map(normalize)));
+  const cases = orientation.cases.map(({indicator,lesson,critical},i) => {
+    const row = sheet.getRow(4+i);
+    const field = n => row.getCell(n).value;
+    const id = 'c3v2-case-'+String(i+1).padStart(2,'0');
+    if (field(1)!==id || field(2)!==lesson || field(3)!==(critical?'Yes':'No'))
+      throw new Error('Private case mapping mismatch');
+    const correct = field(6);
+    if (!['kaya_na','kailangan_practice','hindi_pa'].includes(correct)) throw new Error('Invalid rating');
+    const scenario = {en:field(4),fil:field(5)};
+    const reason = {en:field(7),fil:field(8)};
+    for (const lang of ['en','fil']) {
+      const key = normalize(scenario[lang]);
+      if (!key || prompts.has(key) || !normalize(reason[lang])) throw new Error('Invalid or repeated case');
+      prompts.add(key);
+    }
+    return {id,indicator,lesson,critical,case:scenario,correct,reason};
+  });
+  return {...orientation,cases};
+}

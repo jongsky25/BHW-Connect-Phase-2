@@ -12,7 +12,12 @@ export type StudyResume = Omit<CourseLessonResume,'course_progress_id'>;
 export function chapterStudy(chapterKey:string, modules:Module[], lessons:CourseLesson[], completed:StudyCompletion[], resumes:StudyResume[]) {
   const chapter=manifest.chapters.find(c=>c.chapter_key===chapterKey);
   if(!chapter)return null;
-  const entries=chapter.modules.flatMap((module,position)=>module.required_lesson_keys.map(key=>{
+  return studyFromModules(chapter.modules,modules,lessons,completed,resumes);
+}
+
+type StudyModule = {module_key:string;title:{en:string;fil:string};required_lesson_keys:string[]};
+export function studyFromModules(authored:StudyModule[], modules:Module[], lessons:CourseLesson[], completed:StudyCompletion[], resumes:StudyResume[]) {
+  const entries=authored.flatMap((module,position)=>module.required_lesson_keys.map(key=>{
     const matches=modules.filter(m=>m.position===position);
     const candidates=matches.length===1?lessons.filter(l=>l.module_id===matches[0].id && l.lesson_key===key && l.published_revision_id):[];
     const lesson=candidates.length===1?candidates[0]:null;

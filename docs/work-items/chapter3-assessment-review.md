@@ -6,7 +6,7 @@ Single coordinator on `feat/chapter3-assessment-review`, based on c301931a. The 
 
 Open [Chapter 3 assessment review](https://bhw-connect-phase-2.vercel.app/admin/courses/chapter-3-review) from Courses as the active super admin, outside View as or a linked persona. Switch language on the same unit. Expand the answers, reasons and rating levels. Use the lesson numbers to report issues with translation, scope, clinical safety or scoring. The app limits this page to super admins. The source repository is public, so the examples must stay out of any confidential qualifying form.
 
-The package has two bilingual examples per subchapter. The orientation has six lessons and one fictional scoring case per subchapter. Each case references an existing observation indicator. The proposed assessor post-test minimum is 80% (20 of 24). The proposed calibration minimum is 10 of 12 with all six critical decisions correct. These numbers demonstrate a review proposal. No owner, clinical, programme or language approval is recorded.
+The package has two bilingual examples per subchapter. The orientation has six lessons and one fictional scoring case per subchapter. Each case references an existing observation indicator. The proposed assessor post-test minimum is 80% (20 of 24). The proposed calibration minimum is 10 of 12 with all six critical decisions correct. These numbers demonstrate a review proposal. The project approval for the v2 review package is recorded below. The examples on this page remain public practice material.
 
 ## Rehearsal and release boundary
 
@@ -50,4 +50,14 @@ Run `node scripts/chapter3-assessor/rehearse.mjs < /private/path/review.xlsx` fr
 
 CI uses invented questions on disposable Supabase. Both runs exercise the same proposed private bank and study changes, the diagnostic, all 65 lesson completions, qualifying attempts at 19 and 20, six separate critical misses, calibration at 9 and 10, idempotent issuance and learner isolation. The proposed forms share 24 lesson codes in order, two per unit. An unsuccessful qualifying attempt allows a new attempt on the same form. Confirm that retake policy during review. Public orientation cases remain examples. Do not install the fixture or its adapter on the pilot.
 
-Before activation, record the actual content, clinical safety, language, rubric, scoring and release decisions against the exact reviewed materials. Review the final study UI, versioned award rule and any credential display before release. A successful technical rehearsal cannot supply those decisions.
+Keep reviewer attribution and programme release decisions with the exact reviewed materials. Review the final study UI, versioned award rule and any credential display before release. A successful technical rehearsal cannot supply those decisions.
+
+## V2 decision and assessor study
+
+On 23 December 2026 UTC the project requester approved the v2 materials presented after #532 and #533 at eb2164b3. The restricted approval record preserves all twelve original sheets and records the project decision separately. It covers the bilingual forms, safety guidance, observation criteria and proposed scoring. The diagnostic gives no credit. The qualifying pass is 20 of 24 after all 65 lessons. Calibration requires 10 of 12 including all six critical decisions. No named reviewer, professional attestation, issuer or signature is inferred.
+
+The follow-up on `feat/chapter3-assessor-study` prepares the personal study, exam and orientation routes for `c3-assessor-v2`. The merge PR records checks and deployment. My certifications only links to the new study path when the server reports the matching staff version and a recognized step. The study route requires a complete published course. The orientation route also verifies the orientation version, six lessons, twelve private case IDs, six critical cases and redacted questions. The server remains responsible for all authorization, submission and issuance.
+
+The public practice cases are excluded from the private calibration set. The new private scenarios need their own review. On a controlled machine run `node scripts/chapter3-assessor/rehearse.mjs --private-calibration < /private/path/review-copy.xlsx`. This mode requires the Private calibration sheet, rejects public prompt reuse and mismatched indicators, and runs the same rollback checks as the synthetic CI rehearsal. Neither mode records approval or publishes data.
+
+No migration, private content load, award rule or pilot flag is part of the app change. The live staff path remains closed until reviewed private definitions and a production database adapter are installed together. Confirm the issuer and release details before enabling certificate output. To roll back this app change revert its merge. Keep the existing qualifications and three-chapter rule intact.

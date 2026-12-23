@@ -6,6 +6,7 @@ import {getRequestFeatureFlags} from '@/lib/supabase/request';
 import {createClient} from '@/lib/supabase/server';
 import {type QualificationState} from '@/components/elearning/assessor-qualification-card';
 import {AssessorCertificationCard} from '@/components/elearning/assessor-certification-card';
+import {chapter3Step} from '@/lib/assessor/chapter3-study';
 import {CHAPTERS, type ChapterCertifications} from '@/lib/assessor/certifications';
 import {overallStatusText, type OverallProgress} from '@/lib/assessor/overall-certifications';
 import {AssessorProgressGuide} from '@/components/elearning/assessor-progress-navigation';
@@ -28,6 +29,7 @@ export default async function MyQualificationsPage({params}: {params: Promise<{p
   const records = (history.data ?? []) as ChapterCertifications[];
   const available = (chapters ?? []).filter(c => c.availability === 'available' && c.course_id && records.find(r => r.chapterKey === c.chapter_key)?.publicationAvailable !== false);
   const states = await Promise.all(available.map(c => db.rpc('rpc_assessor_qualification_state', {p_chapter_id: c.id})));
+  const released = (index: number) => !states[index]?.error && !!chapter3Step(states[index]?.data);
   const en = locale === 'en';
   const text = (fil: string, english: string) => en ? english : fil;
   const progress = !overall.error && !chapterError ? overall.data as OverallProgress | null : null;
@@ -37,7 +39,7 @@ export default async function MyQualificationsPage({params}: {params: Promise<{p
       <p className="mt-2">{text('Hiwalay ang sertipikasyon ng tagatasa/tagapagpadaloy para sa bawat kabanata. Ang Kabanata 1 ay hindi sumasaklaw sa Kabanata 2–3.', 'Assessor/facilitator certification is separate for each chapter. Chapter 1 does not cover Chapters 2–3.')}</p></header>
     <AssessorProgressGuide programId={programId} locale={locale} progress={progress}
       readFailed={!!overall.error || !!chapterError || !!history.error}
-      chapters={available.map(c => ({key: c.chapter_key, title: en ? c.title_en : c.title_fil}))}/>
+      chapters={available.map((c,i) => ({key: c.chapter_key, studyReleased: c.chapter_key==='chapter-3' && released(i), title: en ? c.title_en : c.title_fil}))}/>
     <article className="rounded-xl border border-ink/15 p-5"><h2 className="text-lg font-semibold">{text('Pangkalahatang progreso', 'Overall progress')}</h2>
       {!progress ? <p className="mt-2" role="alert">{text('Hindi mabasa ang progreso. Subukan muli.', 'Progress could not be read. Try again.')}</p> : <>
         <p className="mt-2">{text(`${progress.qualifiedCount}/3 kasalukuyang katugmang sertipikasyon ng kabanata`, `${progress.qualifiedCount}/3 current compatible chapter certifications`)}</p>
@@ -57,11 +59,13 @@ export default async function MyQualificationsPage({params}: {params: Promise<{p
       const chapter = chapters?.find(c => c.chapter_key === key);
       const index = available.findIndex(c => c.chapter_key === key);
       const state = index >= 0 ? states[index] : undefined;
+      const legacy = state?.data as QualificationState | undefined;
+      const hidePath = key==='chapter-3' && !released(index) && !['revoked','suspended'].includes(legacy?.status??'');
       return <AssessorCertificationCard key={key} chapterKey={key} chapterId={chapter?.id}
         title={chapter ? en ? chapter.title_en : chapter.title_fil : text(`Kabanata ${i + 1}`, `Chapter ${i + 1}`)}
         chapterHref={`/training/${programId}/assessor/${key}`} published={index >= 0}
         readFailed={!!history.error || !!chapterError || !!state?.error} records={records.find(c => c.chapterKey === key)}
-        locale={locale} legacyState={state?.data as QualificationState | undefined}/>;
+        locale={locale} legacyState={hidePath?{status:'unavailable',next_step:'await_chapter_requirements'}:legacy}/>;
     })}</div>
     <Link prefetch={false} href={`/training/${programId}`} className="self-start py-2 underline">{text('Bumalik sa manwal', 'Back to manual')}</Link>
   </section>;

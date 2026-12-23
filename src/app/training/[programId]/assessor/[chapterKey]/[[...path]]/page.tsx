@@ -9,7 +9,7 @@ import {getLocale} from 'next-intl/server';
 import {getViewer} from '@/lib/auth/viewer';
 import {getRequestFeatureFlags} from '@/lib/supabase/request';
 import {createClient} from '@/lib/supabase/server';
-import {chapterStudy,studyReaderData,type StudyCompletion,type StudyResume} from '@/lib/assessor/learning';
+import {chapterStudy,studyFromModules,studyReaderData,type StudyCompletion,type StudyResume} from '@/lib/assessor/learning';
 import {referenceManualChapter} from '@/lib/assessor/curriculum';
 import {loadAssessorRollout} from '@/lib/assessor/load-rollout';
 import {chapter1BriefingIdentity} from '@/lib/assessor/briefing';
@@ -17,6 +17,8 @@ import {loadBriefingState} from '@/lib/assessor/load-briefing';
 import {preparationQualification} from '@/lib/assessor/preparation-checklist';
 import {AssessorPreparationChecklist} from '@/components/elearning/assessor-preparation-checklist';
 import {Chapter2Practice} from '@/components/elearning/chapter2-practice';
+import {chapter3Modules,chapter3Step,chapter3Study} from '@/lib/assessor/chapter3-study';
+import {chapter3Reading} from '@/lib/elearning/chapter3-reading';
 import {chapter2Reading} from '@/lib/elearning/chapter2-reading';
 import {ManualLesson} from '@/components/elearning/manual-lesson';
 import {AssessorExam} from '@/components/elearning/assessor-exam';
@@ -34,11 +36,11 @@ export default async function AssessorStudyPage({params}:{params:Promise<{progra
   const [{programId,chapterKey,path=[]},viewer,flags,locale]=await Promise.all([params,getViewer(),getRequestFeatureFlags(),getLocale()]);
   if(!viewer.appUser || viewer.appUser.status!=='active')redirect('/login');
   if(!flags.elearning || viewer.role!=='assessor' || viewer.appUser.role!=='assessor' || viewer.isPreview)redirect('/home');
-  if(path.length>2 || !['chapter-1','chapter-2'].includes(chapterKey))notFound();
+  if(path.length>2 || !['chapter-1','chapter-2','chapter-3'].includes(chapterKey))notFound();
   const examPage=path[0]==='exam';
   const examPhase=examPage?path[1]:undefined;
   if(examPage && (path.length!==2 || !['pretest','posttest'].includes(examPhase??'')))notFound();
-  const curriculum=referenceManualChapter(chapterKey);
+  const isChapter3=chapterKey==='chapter-3';
   const db=await createClient();
   const en=locale==='en';
   const text=(fil:string,english:string)=>en?english:fil;
@@ -49,6 +51,14 @@ export default async function AssessorStudyPage({params}:{params:Promise<{progra
   ]);
   if(programError||chapterError)throw new Error('Unable to load assessor chapter');
   if(!program||!chapter?.course_id)notFound();
+  if(isChapter3){
+    const {data,error}=await db.rpc('rpc_assessor_qualification_state',{p_chapter_id:chapter.id});
+    if(error)throw new Error('Unable to load Chapter 3 qualification status');
+    const step=chapter3Step(data);
+    if(!step)notFound();
+    if(examPage && step!==examPhase)redirect(`/training/${programId}/assessor/chapter-3`);
+  }
+  const curriculum=isChapter3?chapter3Study:referenceManualChapter(chapterKey);
   const showPreparation=path.length===0;
   const briefingVisible=chapterKey==='chapter-1' && flags.assessor_flow_ui
     ? (await loadAssessorRollout(db,flags,chapter1BriefingIdentity(programId),{actor:{
@@ -85,7 +95,10 @@ export default async function AssessorStudyPage({params}:{params:Promise<{progra
     sharedAssessment?db.rpc('rpc_learner_assessment_state',{p_course_id:chapter.course_id}):Promise.resolve({data:null,error:null}),
   ]);
   if(progressError||resumeError||attemptError||pretestError||sharedError)throw new Error('Unable to load your candidate progress');
-  const study=chapterStudy(chapterKey,modules??[],lessons??[],completed??[],resumes??[]);
+  const study=isChapter3
+    ? studyFromModules(chapter3Modules,modules??[],(lessons??[]).filter(l=>l.required),completed??[],resumes??[])
+    : chapterStudy(chapterKey,modules??[],lessons??[],completed??[],resumes??[]);
+  if(isChapter3 && (study?.total!==65 || study.missing!==0))notFound();
   if(!study)notFound();
   let qualification=null;
   let simulation:'remaining'|'recorded'|undefined;
@@ -135,7 +148,7 @@ export default async function AssessorStudyPage({params}:{params:Promise<{progra
     const available=study.entries.flatMap(e=>e.lesson?[e.lesson]:[]);
     const index=available.findIndex(l=>l.id===lesson.id);
     const next=available[index+1];
-    reader=<ManualLesson reading={chapterKey==='chapter-2'?chapter2Reading(lesson.lesson_key):undefined} showManualReference={chapterKey==='chapter-1'} storyQuestionHandoff={chapterKey==='chapter-1'} data={{title_fil:program.title_fil,title_en:program.title_en,chapters:[],lessons:[{...lesson,revision}],...studyReaderData(chapter.id,(completed??[]).filter(c=>c.lesson_id===lesson.id),(resumes??[]).filter(r=>r.lesson_id===lesson.id))}}
+    reader=<ManualLesson reading={isChapter3?chapter3Reading(lesson.lesson_key):chapterKey==='chapter-2'?chapter2Reading(lesson.lesson_key):undefined} showManualReference={chapterKey==='chapter-1'} storyQuestionHandoff={chapterKey==='chapter-1'} data={{title_fil:program.title_fil,title_en:program.title_en,chapters:[],lessons:[{...lesson,revision}],...studyReaderData(chapter.id,(completed??[]).filter(c=>c.lesson_id===lesson.id),(resumes??[]).filter(r=>r.lesson_id===lesson.id))}}
       modules={[subchapter as CourseModule]} lessonId={lesson.id} baseHref={`${base}/${subchapter.id}`} returnHref={`${base}/${subchapter.id}`}
       locale={en?'en':'fil'} readOnly={false} assessorChapterId={chapter.id} lessonNumber={study.entries.findIndex(e=>e.lesson?.id===lesson.id)+1} lessonCount={study.total}
       nextLessonHref={next?href(next):undefined}
@@ -170,6 +183,13 @@ export default async function AssessorStudyPage({params}:{params:Promise<{progra
     {majorIntro&&<Chapter1MajorIntroduction intro={majorIntro} courseId={chapter.course_id}
       learnerId={viewer.appUser.id} language={en?'en':'fil'}/>}
     <Link prefetch={false} className="self-start rounded border border-primary px-4 py-3 font-medium text-primary" href={`/training/${programId}/assessor/qualifications`}>{text('Aking mga sertipikasyon','My certifications')}</Link>
+    {isChapter3 && showPreparation && <section className="space-y-2 rounded-xl border border-ink/20 p-4">
+      <h2 className="font-semibold">{text('Paghahanda sa Kabanata 3','Preparing for Chapter 3')}</h2>
+      <p>{text('Walang pasadong marka sa paunang pagsusulit. Tapusin ang 65 aralin bago kumuha ng pangwakas na pagsusulit. Kailangan ang 20 tamang sagot sa 24.',
+        'The diagnostic has no passing mark. Complete all 65 lessons before the qualifying exam. You need 20 correct answers out of 24.')}</p>
+      <p>{text('Sa pagsasanay sa pagmamarka, kailangang tama ang 10 sa 12, kasama ang lahat ng anim na kritikal na kaso. Hiwalay ang pagpapakita ng kasanayan.',
+        'For scoring practice, rate at least 10 of 12 cases correctly, including all six critical cases. Skills demonstrations are separate.')}</p>
+    </section>}
     {chapterKey==='chapter-2' && showPreparation && <>
       {pretestDone && <Chapter2Practice locale={locale}/>}
       <details className="rounded-xl border border-ink/20 p-4">

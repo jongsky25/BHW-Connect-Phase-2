@@ -12,16 +12,16 @@ export function AssessorStudyProgressLink({chapterHref, locale}: {chapterHref: s
   </nav>;
 }
 
-type StudyChapter = {key: string; title: string};
+type StudyChapter = {key: string; title: string; studyReleased?: boolean};
 
 export function AssessorProgressGuide({programId, locale, progress, chapters, readFailed}: {
   programId: string; locale: string; progress: OverallProgress | null; chapters: StudyChapter[]; readFailed: boolean;
 }) {
   const en = locale === 'en';
   const text = (fil: string, english: string) => en ? english : fil;
-  // These are the two existing personal-study routes. Chapter 3 records may
-  // exist without an implemented personal-study route; never invent that URL.
-  const available = readFailed ? [] : chapters.filter(c => ['chapter-1', 'chapter-2'].includes(c.key));
+  // Chapter 3 requires the private staff release as well as course publication.
+  const available = readFailed ? [] : chapters.filter(c => ['chapter-1', 'chapter-2'].includes(c.key)
+    || (c.key==='chapter-3' && c.studyReleased));
   const match = progress && !readFailed ? /^(complete|review)_chapter-([123])$/.exec(progress.nextStep ?? '') : null;
   const key = match ? `chapter-${match[2]}` : null;
   const study = match?.[1] === 'complete' && available.some(c => c.key === key);

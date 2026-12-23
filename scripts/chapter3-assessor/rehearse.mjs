@@ -1,6 +1,6 @@
 // Offline only. Read private workbook on stdin. Never print input, SQL or database errors.
 import ExcelJS from "exceljs";
-import {readForms,validateForms} from './validate.mjs';
+import {readCalibration,readForms,validateForms} from './validate.mjs';
 import {PGlite} from '@electric-sql/pglite';
 import {readFileSync} from 'node:fs';
 
@@ -39,8 +39,10 @@ try {
   await workbook.xlsx.load(readFileSync(0));
   const {pretest,posttest} = readForms(workbook);
   validateForms({pretest,posttest}, blueprint, draft);
+  const privateCases = process.argv.includes('--private-calibration') || !!workbook.getWorksheet('Private calibration');
+  const orientation = privateCases ? readCalibration(workbook,draft.orientation) : draft.orientation;
   const payload = Buffer.from(JSON.stringify({
-    version: draft.version, passing_percent: draft.passing_percent, orientation: draft.orientation,
+    version: 'c3-assessor-v2', passing_percent: draft.passing_percent, orientation,
     lessons, pretest, posttest,
   })).toString('base64');
   step = 'platform';
@@ -53,6 +55,7 @@ try {
   step = 'rollback';
   const {rows} = await db.query("select to_regclass('assessor_private.chapter3_form_items') as forms, count(*) as awards from assessor_chapter_qualifications");
   if (rows[0].forms || Number(rows[0].awards)) throw new Error('Rollback failed');
+  console.log(privateCases ? 'Used private calibration scenarios.' : 'Used public practice examples only.');
   console.log('Chapter 3 rehearsal passed. Two private forms, 65 lessons, exam and calibration thresholds, recovery and rollback verified.');
 } catch {
   console.error(`Chapter 3 ${step} failed. Check the private workbook and local setup.`);

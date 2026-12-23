@@ -1,6 +1,7 @@
 import {render,screen} from '@testing-library/react';
 import {beforeEach,expect,it,vi} from 'vitest';
 import QualificationsPage from './[programId]/assessor/qualifications/page';
+const chapter3=vi.hoisted(()=>({gate:null as unknown}));
 const state=vi.hoisted(()=>({role:'assessor',actualRole:'assessor',active:true,preview:false,enabled:true,locale:'en',fail:'',calls:[] as string[],step:'complete_chapter-2'}));
 vi.mock('next/navigation',()=>({redirect:(url:string)=>{throw Error('REDIRECT '+url)},notFound:()=>{throw Error('NOT_FOUND')},useRouter:()=>({refresh:vi.fn()})}));
 vi.mock('next-intl/server',()=>({getLocale:async()=>state.locale}));
@@ -11,11 +12,11 @@ vi.mock('@/lib/supabase/server',()=>({createClient:async()=>({from:(table:string
   state.calls.push(table);const data=table==='training_programs'?[{id:'manual'}]:[1,2,3].map(n=>({id:'ch'+n,chapter_key:'chapter-'+n,title_en:'Chapter '+n,title_fil:'Kabanata '+n,availability:'available',course_id:'course'+n}));
   return Promise.resolve(resolve({data:single?data[0]:data,error:state.fail===table?{message:'read failed'}:null}));
  }};return q;
-},rpc:async(name:string)=>{
+},rpc:async(name:string,args:{p_chapter_id?:string})=>{
  state.calls.push(name);
  const data=name==='rpc_assessor_overall_progress'?{ruleAvailable:true,qualifiedCount:0,requiredCount:3,nextStep:state.step,chapters:[],awards:[]}
   :name==='rpc_assessor_certifications_state'?[1,2,3].map(n=>({chapterKey:'chapter-'+n,publicationAvailable:true,revisedPath:n===1,awards:[],legacy:[]}))
-   :{status:'in_progress',next_step:'study'};
+   :args.p_chapter_id==='ch3'?chapter3.gate:{status:'in_progress',next_step:'study'};
  return {data,error:state.fail===name?{message:'read failed'}:null};
 }})}));
 beforeEach(()=>Object.assign(state,{role:'assessor',actualRole:'assessor',active:true,preview:false,enabled:true,locale:'en',fail:'',calls:[],step:'complete_chapter-2'}));
@@ -35,4 +36,15 @@ it.each(['bhw','admin'])('retains %s role gating before database reads',async ro
 it('retains preview and inactive-account guards',async()=>{
  state.preview=true;await expect(page()).rejects.toThrow('REDIRECT /home');
  state.preview=false;state.active=false;await expect(page()).rejects.toThrow('REDIRECT /login');expect(state.calls).toEqual([]);
+});
+
+it('limits Chapter 3 links to the released study version',async()=>{
+  state.step='complete_chapter-3';
+  const blocked=render(await page());
+  expect(blocked.container.querySelector('a[href*="/assessor/chapter-3"]')).toBeNull();
+  blocked.unmount();
+  chapter3.gate={status:'in_progress',next_step:'study',curriculum_version:'c3-assessor-v2',rubric_version:'c3-assessor-v2'};
+  const ready=render(await page());
+  expect(ready.container.querySelector('a[href="/training/manual/assessor/chapter-3#assessor-study-progress"]')).toBeInTheDocument();
+  chapter3.gate=null;
 });
