@@ -24,7 +24,7 @@ export function AssessorPreparationChecklist({input,baseHref,locale}:{input:Prep
     orientation:['Ipagpatuloy ang oryentasyon sa pagmamarka','Continue scoring orientation',`${baseHref}/orientation`],
     scoring:['Sagutan ang pagsasanay sa pagmamarka','Complete the scoring exercise',`${baseHref}/orientation`],
     simulation:['Ipagpatuloy ang simulation','Continue platform simulation',`${baseHref}/simulation`],
-    certification_pending:['Naitala ang simulation. Hintayin ang revised certification.','Simulation recorded. Await revised certification.',null],
+    certification_pending:['Naitala ang simulation. Tingnan ang Aking mga sertipikasyon.','Simulation recorded. Check My certifications.',null],
     simulation_pending:['Hintayin ang pagsasanay sa platform. Maaari mong balikan ang mga aralin at briefing.','Await the platform simulation. You can review lessons and the briefing.',null],
     qualification:['Tingnan ang kasalukuyang kwalipikasyon at katayuan','Review your existing qualification and status',`${baseHref.split('/assessor/')[0]}/assessor/qualifications`],
     status_retry:['Basahin muli ang katayuan ng paghahanda','Reload preparation status',baseHref],
@@ -45,7 +45,7 @@ export function AssessorPreparationChecklist({input,baseHref,locale}:{input:Prep
     <div className="mt-4 rounded-lg border border-primary/30 p-4">
       <h3 className="font-semibold">{text('Inirerekomendang susunod na hakbang','Recommended next step')}</h3>
       {action[2]?<Link prefetch={false} href={action[2]} className="mt-2 inline-flex min-h-11 items-center py-2 font-medium text-primary-text underline">{text(action[0],action[1])}</Link>:<p className="mt-2">{text(action[0],action[1])}</p>}
-      <p className="mt-2 text-sm">{text('Hindi pa available ang bagong pagbibigay ng sertipikasyon. Ang pagkumpleto ng pag-aaral ay hindi pahintulot na magsagawa ng pormal na pagtatasa.','Revised certification issuance is not yet available. Completing study does not authorize formal assessment.')}</p>
+      <p className="mt-2 text-sm">{text('Tingnan sa Aking mga sertipikasyon ang naitalang katayuan. Ang pagkumpleto ng pag-aaral ay hindi pahintulot na magsagawa ng pormal na pagtatasa.','Check My certifications for your recorded status. Completing study does not authorize formal assessment.')}</p>
     </div>
   </section>;
 }

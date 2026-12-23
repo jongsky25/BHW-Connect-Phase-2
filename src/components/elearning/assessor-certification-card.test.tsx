@@ -41,3 +41,14 @@ describe('chapter certification cards', () => {
     expect(screen.queryByText('In progress')).toBeNull();
   });
 });
+
+it.each(['chapter-2','chapter-3'])('shows the current %s qualification without suggesting the combined path',chapterKey=>{
+  for(const [status,label] of [['active','Qualified'],['suspended','Suspended'],['revoked','Revoked']] as const){
+    const view=render(<AssessorCertificationCard {...props} title={chapterKey} chapterKey={chapterKey} records={{...legacy,chapterKey}}
+      legacyState={{status,next_step:status==='active'?'qualified':'contact_admin'}}/>);
+    expect(screen.getByRole('heading',{name:chapterKey}).nextElementSibling).toHaveTextContent(label);
+    expect(screen.queryByText('In progress')).toBeNull();
+    expect(screen.queryByText(/Legacy qualification/)).toBeNull();
+    view.unmount();
+  }
+});

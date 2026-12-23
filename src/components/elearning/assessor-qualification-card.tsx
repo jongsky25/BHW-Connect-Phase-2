@@ -22,7 +22,7 @@ export function AssessorQualificationCard({chapterId,chapterTitle,chapterHref,lo
     scoring_exercise:['Sagutan ang scoring exercise','Complete the scoring exercise','/orientation'],
     await_chapter_requirements:['Naghihintay ng aprubadong exam at oryentasyon','Awaiting approved exam and orientation'],
     contact_admin:['Makipag-ugnayan sa administrator tungkol sa katayuan','Contact an administrator about this status'],
-    qualified:['Maaari nang gamitin ang kwalipikasyong ito sa susunod na assessment workflow','This qualification is ready for the assessment workflow'],
+    qualified:['Naitala ang kwalipikasyon sa kabanata. Nakabatay sa iyong nakatalagang saklaw kung saan ka maaaring magtasa.','Chapter qualification recorded. Your assignment determines where you can assess.'],
     issue:['Naitala ang pagpasa. Ibigay ang kwalipikasyon','Pass recorded. Issue qualification'],
   };
   const step=next[state.next_step]??next.await_chapter_requirements;

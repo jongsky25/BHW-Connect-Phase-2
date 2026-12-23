@@ -116,7 +116,7 @@ describe('C1AF-06 context and recovery',()=>{
     expect(await screen.findByText('Orientation completed')).toBeInTheDocument();
     expect(screen.queryByRole('button',{name:'Submit ratings'})).toBeNull();
     expect(rpc.mock.calls.map(call=>call[0])).toEqual(['rpc_assessor_orientation_submit','rpc_assessor_orientation_state','rpc_assessor_orientation_state']);
-    expect(screen.getByText(/revised certification remains unavailable/)).toBeInTheDocument();
+    expect(screen.getByText(/A scoring pass does not complete the simulation/)).toBeInTheDocument();
   });
   it('uses the server safety failure even with seven correct ratings and allows a corrected retry',async()=>{
     const initial={...state,passing_count:7,cases:Array.from({length:8},(_,i)=>({id:`s-${i}`,indicator:'safety',case:local(`Safety observation ${i}`),critical:i===7}))};
@@ -152,4 +152,15 @@ describe('C1AF-06 context and recovery',()=>{
     expect(screen.getByRole('button',{name:'Observed performance'})).toHaveAttribute('aria-pressed','true');
     expect(rpc).not.toHaveBeenCalled();expect(setItem).not.toHaveBeenCalled();setItem.mockRestore();
   });
+});
+
+it('gives retry guidance without promising private case feedback',async()=>{
+  rpc.mockResolvedValue({data:{correct_count:4,question_count:5,passed:false,critical_correct:false,feedback:[]},error:null});
+  render(<AssessorOrientation {...props} chapterHref="/training/manual/assessor/chapter-3" initial={state}/>);
+  for(const group of screen.getAllByRole('group',{name:/Case \d/}))fireEvent.click(group.querySelector('input[value="kaya_na"]')!);
+  fireEvent.click(screen.getByRole('checkbox'));
+  fireEvent.click(screen.getByRole('button',{name:'Submit ratings'}));
+  expect(await screen.findByText(/Individual answers stay private/)).toBeVisible();
+  expect(screen.getByText(/Review the safety case decisions/)).toBeVisible();
+  expect(screen.queryByText(/feedback below/)).toBeNull();
 });
