@@ -1,3 +1,4 @@
+import {chapterThreeSql} from './fixtures/chapter3-package';
 import {execFileSync} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
 import {writeFileSync} from 'node:fs';
@@ -188,6 +189,9 @@ test('combined award validates real authenticated completion and concurrent reco
       expect(awardEvidence()).toBe(immutableBefore);expect(snapshot()).toBe(before);
       expect(localSql(`select count(*) from audit_events where event_type='assessor.chapter_award.issued' and subject_id='${saved.awards[0].awardId}'`).trim()).toBe('1');
     }finally{await anonymous.close();localSql('update assessor_rollout_private.certificate_output_control set public_verification_enabled=false');}
+    // Continue with this actor's actual combined award. All subsequent rows roll back.
+    expect(localSql(chapterThreeSql(actor.id,program))).toContain('Chapter 3 rehearsal rolled back');
+    expect(awardEvidence()).toBe(immutableBefore);
     await rehearseChapterOne({page,request,browser,localSql,cityToken,assessorToken:token,
       program,chapter,course,cohort});
     localSql("update feature_flags set enabled=false where key='assessor_flow_awards'");

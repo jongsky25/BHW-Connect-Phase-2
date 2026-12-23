@@ -68,8 +68,8 @@ describe('Chapter 1 objectives and responsibilities briefing', () => {
     expect(within(sequence).getByText(en ? /all 42 required lessons across 9 topics/ : /42 kinakailangang aralin sa 9 paksa/)).toBeInTheDocument();
     expect(within(sequence).getByText(/80%/)).toBeInTheDocument();
     expect(within(sequence).getByText(en ? /No real BHW records are changed/ : /Walang totoong tala ng BHW na babaguhin/)).toBeInTheDocument();
-    expect(within(sequence).getByText(en ? /revised certification issuance are not yet available/ : /pagbibigay ng binagong sertipikasyon/)).toBeInTheDocument();
-    expect(within(sequence).getByText(en ? /Chapter 3 certification pathway is not yet available/ : /Hindi pa available ang landas ng sertipikasyon para sa Kabanata 3/)).toBeInTheDocument();
+    expect(within(sequence).getByText(en ? /preparation checklist for simulation access/ : /listahan ng paghahanda kung maaari/)).toBeInTheDocument();
+    expect(within(sequence).getByText(en ? /My certifications for your Chapter 3 status/ : /Aking mga sertipikasyon ang katayuan mo sa Kabanata 3/)).toBeInTheDocument();
     expect(within(sequence).queryByRole('link')).toBeNull();
     expect(within(sequence).queryByRole('progressbar')).toBeNull();
     expect(state.rpc).toHaveBeenCalledTimes(2);

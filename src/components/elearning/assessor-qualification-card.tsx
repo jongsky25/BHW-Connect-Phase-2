@@ -22,7 +22,7 @@ export function AssessorQualificationCard({chapterId,chapterTitle,chapterHref,lo
     scoring_exercise:['Sagutan ang scoring exercise','Complete the scoring exercise','/orientation'],
     await_chapter_requirements:['Naghihintay ng aprubadong exam at oryentasyon','Awaiting approved exam and orientation'],
     contact_admin:['Makipag-ugnayan sa administrator tungkol sa katayuan','Contact an administrator about this status'],
-    qualified:['Maaari nang gamitin ang kwalipikasyong ito sa susunod na assessment workflow','This qualification is ready for the assessment workflow'],
+    qualified:['Naitala ang kwalipikasyon sa kabanata. Nakabatay sa iyong nakatalagang saklaw kung saan ka maaaring magtasa.','Chapter qualification recorded. Your assignment determines where you can assess.'],
     issue:['Naitala ang pagpasa. Ibigay ang kwalipikasyon','Pass recorded. Issue qualification'],
   };
   const step=next[state.next_step]??next.await_chapter_requirements;
@@ -32,10 +32,13 @@ export function AssessorQualificationCard({chapterId,chapterTitle,chapterHref,lo
   };
   async function ensure(){
     setBusy(true);setError(null);
-    const {error:rpcError}=await createClient().rpc('rpc_assessor_qualification_ensure',{p_chapter_id:chapterId});
-    if(rpcError)setError(text('Hindi maibigay ang kwalipikasyon. Subukan muli o makipag-ugnayan sa administrator.','Could not issue qualification. Try again or contact an administrator.'));
-    else router.refresh();
-    setBusy(false);
+    try {
+      const {data,error:rpcError}=await createClient().rpc('rpc_assessor_qualification_ensure',{p_chapter_id:chapterId});
+      if(rpcError||!data)throw new Error('Unconfirmed qualification');
+      router.refresh();
+    } catch {
+      setError(text('Hindi makumpirma ang kwalipikasyon. Subukang muli o makipag-ugnayan sa administrator.','Qualification unconfirmed. Try again or contact an administrator.'));
+    } finally {setBusy(false);}
   }
   return <article className="rounded-xl border border-ink/15 p-5">
     <h2 className="text-lg font-semibold">{chapterTitle}</h2>

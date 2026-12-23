@@ -12,12 +12,12 @@ function subscribe(listener: () => void) {
 }
 
 // These forms submit together. Never store responses on a shared device.
-export function Chapter2Submission({locale, answered, total, busy}: {
-  locale:string; answered:number; total:number; busy:boolean;
+export function SubmissionGuard({locale, answered, total, busy, changed}: {
+  locale:string; answered:number; total:number; busy:boolean; changed?:boolean;
 }) {
   const en = locale === 'en';
   const online = useSyncExternalStore(subscribe, () => navigator.onLine, () => true);
-  const pending = answered > 0 || busy;
+  const pending = (changed ?? answered > 0) || busy;
   useEffect(() => {
     if (!pending) return;
     const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };

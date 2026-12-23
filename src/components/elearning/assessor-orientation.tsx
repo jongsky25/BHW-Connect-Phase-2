@@ -1,5 +1,6 @@
 'use client';
 
+import {SubmissionGuard} from './submission-guard';
 import Link from 'next/link';
 import {useState, type FormEvent} from 'react';
 import {createClient} from '@/lib/supabase/client';
@@ -34,6 +35,7 @@ export function AssessorOrientation({chapterId,chapterHref,chapterLabel={fil:'Ka
   const [completed,setCompleted]=useState<string[]>(initial.completed_lessons??[]);
   const [selected,setSelected]=useState(()=>Math.max(0,(initial.lessons??[]).findIndex(lesson=>!initial.completed_lessons?.includes(lesson.id))));
   const [recoveredPass,setRecoveredPass]=useState(false);
+  const [dirty,setDirty]=useState(false);
   const [acknowledged,setAcknowledged]=useState(false);
   const [result,setResult]=useState<Result|null>(null);
   const [busy,setBusy]=useState(false);
@@ -97,6 +99,7 @@ export function AssessorOrientation({chapterId,chapterHref,chapterLabel={fil:'Ka
         || typeof submitted.passed!=='boolean' || typeof submitted.critical_correct!=='boolean'
         || !Array.isArray(submitted.feedback) || !submitted.feedback.every(f=>cases.some(c=>c.id===f.id)
           && ratings.some(r=>r.key===f.correct) && typeof f.reason?.en==='string' && typeof f.reason?.fil==='string'))throw new Error('Orientation result unavailable');
+      setDirty(false);
       setResult(submitted);
     } catch {
       setError(text('Hindi makumpirma ang resulta. Nananatili rito ang mga sagot mo. Suriin muna ang na-save na progreso bago muling magsumite; maaaring naitala na ang attempt.', 'The result could not be confirmed. Your answers remain here. Check saved progress before submitting again; the attempt may already be recorded.'));
@@ -141,7 +144,7 @@ export function AssessorOrientation({chapterId,chapterHref,chapterLabel={fil:'Ka
       {text('Kumpletuhin ang lahat ng aralin para mabuksan ang pagsasanay sa pagmamarka.','Complete every lesson to unlock the scoring practice.')}
     </p>}
     {revised&&<AssessorEvidenceWalkthrough locale={locale}/>}
-    {revised&&<p className="rounded-xl border border-ink/20 p-4 text-sm">{text('Pagmamarka lamang ang pagsasanay na ito. Hiwalay ang coached platform competency simulation; tingnan ang availability nito sa iyong paghahanda. Hindi ito nakukumpleto ng scoring pass; hindi pa available ang binagong sertipikasyon.', 'This exercise calibrates scoring only. The coached platform competency simulation is separate; check its availability in your preparation. A scoring pass does not complete it; revised certification remains unavailable.')}</p>}
+    {revised&&<p className="rounded-xl border border-ink/20 p-4 text-sm">{text('Pagmamarka lamang ang pagsasanay na ito. Hiwalay ang coached platform competency simulation; tingnan ang availability nito sa iyong paghahanda. Hindi nakukumpleto ng pagpasa sa pagmamarka ang simulation. Tingnan sa Aking mga sertipikasyon ang naitalang katayuan.', 'This exercise calibrates scoring only. The coached platform competency simulation is separate; check its availability in your preparation. A scoring pass does not complete the simulation. Check My certifications for your recorded status.')}</p>}
     {!contextAvailable&&<p role="status">{text('Hindi available ang tugmang gabay sa criterion. Bumalik sa kabanata at buksan muli ang oryentasyon. Mananatili ang anumang naitalang pagpasa.', 'Matching criterion guidance is unavailable. Return to the chapter and reopen orientation. Any recorded pass is retained.')}</p>}
     {passed ? <section role="status" className="rounded-xl border border-primary/40 bg-primary/5 p-5">
       <h2 className="font-semibold">{text('Natapos ang oryentasyon','Orientation completed')}</h2>
@@ -149,7 +152,8 @@ export function AssessorOrientation({chapterId,chapterHref,chapterLabel={fil:'Ka
       <Link prefetch={false} href={`${chapterHref.split('/assessor/')[0]}/assessor/qualifications`} className="mt-3 inline-block underline">{text('Tingnan ang aking mga kwalipikasyon','View my qualifications')}</Link>
     </section> : allLessonsDone&&contextAvailable&&<form onSubmit={submit} className="flex flex-col gap-5" noValidate>
       <h2 className="text-lg font-semibold">{text('Pagsasanay sa pagmamarka','Scoring practice')}</h2>
-      {cases.map((item,index)=><fieldset key={item.id} className="rounded-xl border border-ink/20 p-4">
+      <SubmissionGuard locale={locale} answered={Object.keys(answers).length} total={cases.length} busy={busy} changed={dirty}/>
+      {cases.map((item,index)=><fieldset key={item.id} className="min-w-0 wrap-anywhere rounded-xl border border-ink/20 p-4">
         <legend className="px-1 font-semibold">{text(`Kaso ${index+1}`,`Case ${index+1}`)}{item.critical?` · ${text('Kaligtasan','Safety')}`:''}</legend>
         <p>{local(item.case)}</p>
         {chapter1Context?.[item.id] ? <div className="mt-3 rounded border border-ink/15 p-3">
@@ -161,7 +165,7 @@ export function AssessorOrientation({chapterId,chapterHref,chapterLabel={fil:'Ka
         </div> : <p className="mt-1 text-xs text-ink/60">{item.indicator}</p>}
         <div className="mt-3 flex flex-col gap-2">{ratings.map(r=><label key={r.key} className={`flex min-h-11 items-center gap-2 rounded border px-3 py-2 ${ratingStyle[r.key]} ${answers[item.id]===r.key?'ring-2 ring-primary ring-offset-1':''}`}>
           <input type="radio" name={`case-${item.id}`} value={r.key} checked={answers[item.id]===r.key} disabled={busy}
-            onChange={()=>setAnswers(prev=>({...prev,[item.id]:r.key}))}/>{local(r.label)}
+            onChange={()=>{setDirty(true);setAnswers(prev=>({...prev,[item.id]:r.key}));}}/>{local(r.label)}
         </label>)}</div>
       </fieldset>)}
       <label className="flex items-start gap-2"><input type="checkbox" checked={acknowledged} disabled={busy} onChange={e=>setAcknowledged(e.target.checked)} className="mt-1"/>
@@ -169,16 +173,19 @@ export function AssessorOrientation({chapterId,chapterHref,chapterLabel={fil:'Ka
       <button type="submit" disabled={busy} className="self-start rounded bg-primary px-4 py-3 font-medium text-on-primary disabled:opacity-60">
         {busy?text('Isinusumite…','Submitting…'):text('Isumite ang mga marka','Submit ratings')}
       </button>
-      {result&&!result.passed&&<p>{text('Balikan ang feedback sa ibaba, baguhin ang mga marka, at isumite muli. Nananatili sa history ang naunang attempt.', 'Review the feedback below, change your ratings and submit again. The earlier attempt stays in your history.')}</p>}
+      {result&&!result.passed&&result.feedback.length===0&&<p>{text(
+        'Balikan ang gabay at suriin ang bawat marka bago muling magsumite. Bilang ng tamang sagot lamang ang ipinapakita upang mapanatiling pribado ang mga sagot.',
+        'Review the scoring guide and reconsider each rating before trying again. Individual answers stay private.')}</p>}
+      {result&&!result.passed&&result.feedback.length>0&&<p>{text('Balikan ang feedback sa ibaba, baguhin ang mga marka, at isumite muli. Nananatili sa history ang naunang attempt.', 'Review the feedback below, change your ratings and submit again. The earlier attempt stays in your history.')}</p>}
     </form>}
     {result && !recoveredPass && <section role="status" className="rounded-xl border border-info/40 bg-info/5 p-5">
       <h2 className="font-semibold">{text(`Tamang marka: ${result.correct_count} sa ${result.question_count}`,`Correct ratings: ${result.correct_count} of ${result.question_count}`)}</h2>
       <p>{result.passed?text('Pumasa ka sa pagsasanay.','You passed the practice.'):text('Balikan ang gabay at subukang muli.','Review the guide and try again.')}</p>
       {!result.critical_correct&&<p className="font-medium">{text('Balikan ang mga desisyon sa kasong pangkaligtasan.','Review the safety case decisions.')}</p>}
-      <ol className="mt-3 space-y-3">{result.feedback.map((f,index)=><li key={f.id}>
+      {result.feedback.length>0&&<ol className="mt-3 space-y-3">{result.feedback.map((f,index)=><li key={f.id}>
         <span className="font-medium">{text(`Kaso ${index+1}`,`Case ${index+1}`)}: {local(ratings.find(r=>r.key===f.correct)!.label)}</span>
         <p>{local(f.reason)}</p>
-      </li>)}</ol>
+      </li>)}</ol>}
     </section>}
     {error&&<div className="space-y-2">
       <p role="alert" className="text-sm text-danger">{error}</p>

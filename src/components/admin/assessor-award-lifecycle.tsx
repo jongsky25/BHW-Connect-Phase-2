@@ -88,7 +88,7 @@ export function AssessorAwardLifecycle({rows,report,mutationEnabled,awardPage,tr
       </nav>
     </section>
     <section aria-labelledby="reconciliation" className="space-y-4"><h2 id="reconciliation" className="text-xl font-semibold">{label('Ulat sa paglipat ng dating kwalipikasyon','Legacy transition report')}</h2>
-      <p className="text-sm">{label('Basahin lamang. Hindi nag-iisyu o nagko-convert ang ulat. Ang Chapter 2 ay dating landas; hindi pa available ang Chapter 3.','Read only. This report does not issue or convert awards. Chapter 2 remains legacy; Chapter 3 is unavailable.')}</p>
+      <p className="text-sm">{label('Basahin lamang. Hindi nag-iisyu o nagko-convert ang ulat. Tingnan ang mga kwalipikasyon para sa Kabanata 2 at 3.','Read only. This report does not issue or convert awards. See chapter qualifications for Chapters 2 and 3.')}</p>
       {!report.length&&<p>{label('Walang dating kwalipikasyon sa iyong saklaw.','No legacy qualifications in your scope.')}</p>}
       {report.map(row=><article key={row.legacyId} className="rounded-xl border border-ink/15 p-4">
         <h3 className="font-semibold">{row.name} · {row.chapterKey}</h3><p className="text-sm">{word(row.category)} · {word(row.status)}</p>

@@ -29,8 +29,11 @@ declare
 begin
   insert into public.courses(id,org_unit_id,author_user_id,title_fil,title_en,status)
     values(course,area,author,'Lokal','Local','published');
-  insert into public.training_programs(id,content_key,org_unit_id,author_user_id,title_fil,title_en,status)
+  -- __PRIOR_PROGRAM__
+  if not exists(select 1 from public.training_programs where id=program) then
+    insert into public.training_programs(id,content_key,org_unit_id,author_user_id,title_fil,title_en,status)
     values(program,'bhw-reference-manual',area,author,'Lokal','Local','published');
+  end if;
   insert into public.training_program_chapters(id,program_id,chapter_key,position,title_fil,title_en,course_id,availability)
     values(chapter,program,'chapter-3',2,'Lokal','Local',course,'available');
   if (public.rpc_assessor_qualification_state(chapter)->>'status') is distinct from 'unavailable' then
@@ -51,6 +54,7 @@ begin
   payload := payload || jsonb_build_object('reviewer','Test reviewer','workbook_sha256',repeat('b',64),
     'issuer',jsonb_build_object('organization','Test pilot','signatory','Test issuer','title','Pilot issuer'));
   __INSTALL__
+  -- __CHAPTER_TWO__
   update assessor_private.chapter3_releases set enabled=false where chapter_id=chapter;
   if public.rpc_assessor_qualification_state(chapter)->>'status' is distinct from 'unavailable'
     then raise exception 'paused chapter exposed'; end if;
@@ -211,6 +215,7 @@ begin
     or exists(select 1 from public.course_test_attempts where course_id=course) then
     raise exception 'qualification recovery or role separation failed';
   end if;
+  -- __CHECK_OVERALL__
 end;
 $$;
 rollback;

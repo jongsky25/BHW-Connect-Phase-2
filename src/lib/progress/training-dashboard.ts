@@ -36,6 +36,7 @@ export type TrainingDashboardPersonChapter = {
   last_progress_at: string | null;
   content_completed_at: string | null;
   final_completed_at: string | null;
+  retry_phase?: "posttest" | "orientation" | null;
   scores: { phase: "pretest" | "posttest" | "orientation"; score_percent: number; attempted_at: string; attempts: number }[];
 };
 
@@ -46,6 +47,7 @@ export type TrainingDashboardPerson = {
   full_name: string;
   org_unit_id: string;
   org_unit_name: string;
+  overall_active?: boolean | null;
   chapter_total: number;
   started: boolean;
   content_completed: boolean;
@@ -59,7 +61,14 @@ export type TrainingDashboardPerson = {
   chapters: TrainingDashboardPersonChapter[];
 };
 
+export type AssessorMonitoring = {
+  exam_retry: number;
+  scoring_retry: number;
+  overall_active: number;
+};
+
 export type TrainingDashboardData = {
+  assessor_monitoring?: AssessorMonitoring | null;
   summary: TrainingDashboardSummary[];
   areas: TrainingDashboardArea[];
   chapters: TrainingDashboardChapter[];
