@@ -1,5 +1,6 @@
 'use client';
 
+import {SubmissionGuard} from './submission-guard';
 import Link from 'next/link';
 import {useState, type FormEvent} from 'react';
 import {createClient} from '@/lib/supabase/client';
@@ -34,6 +35,7 @@ export function AssessorOrientation({chapterId,chapterHref,chapterLabel={fil:'Ka
   const [completed,setCompleted]=useState<string[]>(initial.completed_lessons??[]);
   const [selected,setSelected]=useState(()=>Math.max(0,(initial.lessons??[]).findIndex(lesson=>!initial.completed_lessons?.includes(lesson.id))));
   const [recoveredPass,setRecoveredPass]=useState(false);
+  const [dirty,setDirty]=useState(false);
   const [acknowledged,setAcknowledged]=useState(false);
   const [result,setResult]=useState<Result|null>(null);
   const [busy,setBusy]=useState(false);
@@ -97,6 +99,7 @@ export function AssessorOrientation({chapterId,chapterHref,chapterLabel={fil:'Ka
         || typeof submitted.passed!=='boolean' || typeof submitted.critical_correct!=='boolean'
         || !Array.isArray(submitted.feedback) || !submitted.feedback.every(f=>cases.some(c=>c.id===f.id)
           && ratings.some(r=>r.key===f.correct) && typeof f.reason?.en==='string' && typeof f.reason?.fil==='string'))throw new Error('Orientation result unavailable');
+      setDirty(false);
       setResult(submitted);
     } catch {
       setError(text('Hindi makumpirma ang resulta. Nananatili rito ang mga sagot mo. Suriin muna ang na-save na progreso bago muling magsumite; maaaring naitala na ang attempt.', 'The result could not be confirmed. Your answers remain here. Check saved progress before submitting again; the attempt may already be recorded.'));
@@ -149,7 +152,8 @@ export function AssessorOrientation({chapterId,chapterHref,chapterLabel={fil:'Ka
       <Link prefetch={false} href={`${chapterHref.split('/assessor/')[0]}/assessor/qualifications`} className="mt-3 inline-block underline">{text('Tingnan ang aking mga kwalipikasyon','View my qualifications')}</Link>
     </section> : allLessonsDone&&contextAvailable&&<form onSubmit={submit} className="flex flex-col gap-5" noValidate>
       <h2 className="text-lg font-semibold">{text('Pagsasanay sa pagmamarka','Scoring practice')}</h2>
-      {cases.map((item,index)=><fieldset key={item.id} className="rounded-xl border border-ink/20 p-4">
+      <SubmissionGuard locale={locale} answered={Object.keys(answers).length} total={cases.length} busy={busy} changed={dirty}/>
+      {cases.map((item,index)=><fieldset key={item.id} className="min-w-0 wrap-anywhere rounded-xl border border-ink/20 p-4">
         <legend className="px-1 font-semibold">{text(`Kaso ${index+1}`,`Case ${index+1}`)}{item.critical?` · ${text('Kaligtasan','Safety')}`:''}</legend>
         <p>{local(item.case)}</p>
         {chapter1Context?.[item.id] ? <div className="mt-3 rounded border border-ink/15 p-3">
@@ -161,7 +165,7 @@ export function AssessorOrientation({chapterId,chapterHref,chapterLabel={fil:'Ka
         </div> : <p className="mt-1 text-xs text-ink/60">{item.indicator}</p>}
         <div className="mt-3 flex flex-col gap-2">{ratings.map(r=><label key={r.key} className={`flex min-h-11 items-center gap-2 rounded border px-3 py-2 ${ratingStyle[r.key]} ${answers[item.id]===r.key?'ring-2 ring-primary ring-offset-1':''}`}>
           <input type="radio" name={`case-${item.id}`} value={r.key} checked={answers[item.id]===r.key} disabled={busy}
-            onChange={()=>setAnswers(prev=>({...prev,[item.id]:r.key}))}/>{local(r.label)}
+            onChange={()=>{setDirty(true);setAnswers(prev=>({...prev,[item.id]:r.key}));}}/>{local(r.label)}
         </label>)}</div>
       </fieldset>)}
       <label className="flex items-start gap-2"><input type="checkbox" checked={acknowledged} disabled={busy} onChange={e=>setAcknowledged(e.target.checked)} className="mt-1"/>

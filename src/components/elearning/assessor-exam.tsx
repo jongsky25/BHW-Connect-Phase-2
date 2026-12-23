@@ -1,6 +1,6 @@
 'use client';
 
-import {Chapter2Submission} from './chapter2-submission';
+import {SubmissionGuard} from './submission-guard';
 import Link from 'next/link';
 import {AssessmentLanguageNotice} from './assessment-language-notice';
 import {useRouter} from 'next/navigation';
@@ -19,6 +19,7 @@ export function AssessorExam({chapterId,phase,locale,chapterHref}:{chapterId:str
   const [answers,setAnswers]=useState<Record<string,number>>({});
   const [result,setResult]=useState<Result|null>(null);
   const [busy,setBusy]=useState(false);
+  const [unconfirmed,setUnconfirmed]=useState(false);
   const [error,setError]=useState<string|null>(null);
   const text=(fil:string,english:string)=>en?english:fil;
 
@@ -30,14 +31,44 @@ export function AssessorExam({chapterId,phase,locale,chapterHref}:{chapterId:str
       const opened=data as OpenAttempt;
       if(!opened?.attempt_id || !opened.questions?.length)throw new Error('Exam unavailable');
       setAttempt(opened);setAnswers({});setResult(null);
-    } catch (cause) {
-      setError(cause instanceof Error?cause.message:text('Hindi mabuksan ang pagsusulit.','Could not open the exam.'));
+    } catch {
+      setError(text('Hindi mabuksan ang pagsusulit. Suriin ang koneksyon at subukang muli.','Could not open the exam. Check your connection and try again.'));
+    } finally {setBusy(false);}
+  }
+
+  function confirmResult(submitted:Result) {
+    if(typeof submitted?.score_percent!=='number' || typeof submitted.passed!=='boolean'
+      || submitted.phase!==phase || typeof submitted.pretest_late!=='boolean')throw new Error('Invalid result');
+    setResult(submitted);
+    setUnconfirmed(false);
+    setAttempt(null);
+    setAnswers({});
+    router.refresh();
+  }
+
+  async function checkAttempt() {
+    if(!attempt || busy)return;
+    setBusy(true);
+    setError(null);
+    try {
+      // Read only the current attempt's result. A lost response must never start a retake.
+      const {data,error:readError}=await createClient().from('assessor_exam_attempts')
+        .select('status,phase,score_percent,passed,pretest_late')
+        .eq('id',attempt.attempt_id).eq('chapter_id',chapterId).eq('phase',phase).maybeSingle();
+      if(readError || !data)throw new Error('Unavailable');
+      if(data.status==='submitted')confirmResult(data as Result);
+      else if(data.status==='open'){
+        setUnconfirmed(false);
+        setError(text('Bukas pa ang pagsusulit. Suriin at isumite muli ang mga sagot mo.','This attempt is still open. Review your choices and submit again.'));
+      }else throw new Error('Unexpected state');
+    } catch {
+      setError(text('Hindi makumpirma ang iskor. Nandito pa ang mga sagot mo. Suriin muli kapag may koneksyon na.','Score still unconfirmed. Your choices remain here. Check again when connected.'));
     } finally {setBusy(false);}
   }
 
   async function submit(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if(!attempt)return;
+    if(!attempt||busy||unconfirmed)return;
     if(attempt.questions.some(q=>answers[q.id]===undefined)){
       setError(text('Sagutin ang bawat tanong.','Answer every question.'));return;
     }
@@ -46,11 +77,11 @@ export function AssessorExam({chapterId,phase,locale,chapterHref}:{chapterId:str
       const payload=attempt.questions.map(q=>({question_id:q.id,selected_option_index:answers[q.id]}));
       const {data,error:rpcError}=await createClient().rpc('rpc_assessor_exam_submit',{p_attempt_id:attempt.attempt_id,p_answers:payload});
       if(rpcError)throw rpcError;
-      const submitted=data as Result;
-      if(typeof submitted?.score_percent!=='number')throw new Error('Exam result unavailable');
-      setResult(submitted);setAttempt(null);setAnswers({});router.refresh();
-    } catch (cause) {
-      setError(cause instanceof Error?cause.message:text('Hindi naisumite ang pagsusulit.','Could not submit the exam.'));
+      confirmResult(data as Result);
+    } catch {
+      setUnconfirmed(true);
+      setError(text('Hindi makumpirma ang pagsusumite. Huwag isara ang pahina. Suriin muna kung naitala ang iskor.',
+        'Submission unconfirmed. Keep this page open and check whether your score was saved.'));
     } finally {setBusy(false);}
   }
 
@@ -83,12 +114,14 @@ export function AssessorExam({chapterId,phase,locale,chapterHref}:{chapterId:str
     {attempt && <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
       <p className="text-sm text-ink/70">{attempt.questions.length} {text('tanong','questions')}
         {attempt.passing_percent!==null?` · ${attempt.passing_percent}% ${text('upang pumasa','to pass')}`:''}</p>
-      {chapterHref.endsWith('/chapter-2') && <Chapter2Submission locale={locale} answered={Object.keys(answers).length} total={attempt.questions.length} busy={busy}/>}
+      <SubmissionGuard locale={locale} answered={Object.keys(answers).length} total={attempt.questions.length} busy={busy}/>
       <TestQuestionFields questions={attempt.questions} locale={locale} answers={answers}
-        onAnswer={(id,option)=>setAnswers(prev=>({...prev,[id]:option}))} disabled={busy} namePrefix={`assessor-${phase}`} />
-      <button type="submit" disabled={busy} className="self-start rounded bg-primary px-4 py-3 font-medium text-on-primary disabled:opacity-60">
+        onAnswer={(id,option)=>setAnswers(prev=>({...prev,[id]:option}))} disabled={busy||unconfirmed} namePrefix={`assessor-${phase}`} />
+      {unconfirmed ? <button type="button" onClick={checkAttempt} disabled={busy} className="min-h-11 self-start rounded border border-primary px-4 py-3 underline">
+        {busy?text('Sinusuri…','Checking…'):text('Suriin ang naitalang iskor','Check saved score')}
+      </button> : <button type="submit" disabled={busy} className="self-start rounded bg-primary px-4 py-3 font-medium text-on-primary disabled:opacity-60">
         {busy?text('Isinusumite…','Submitting…'):text('Isumite ang mga sagot','Submit answers')}
-      </button>
+      </button>}
     </form>}
     {error && <p role="alert" className="text-sm text-danger">{error}</p>}
   </section>;

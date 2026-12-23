@@ -2,18 +2,23 @@ import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
 import {afterEach,expect,it,vi} from 'vitest';
 import {AssessorExam} from './assessor-exam';
 
-const state=vi.hoisted(()=>({submissions:0,opened:0,refreshes:0}));
+const state=vi.hoisted(()=>({submissions:0,opened:0,refreshes:0,lost:false,read:vi.fn()}));
 vi.mock('next/navigation',()=>({useRouter:()=>({refresh:()=>{state.refreshes++;}})}));
-vi.mock('@/lib/supabase/client',()=>({createClient:()=>({rpc:async(name:string)=>{
+vi.mock('@/lib/supabase/client',()=>({createClient:()=>({from:(table:string)=>{
+  expect(table).toBe('assessor_exam_attempts');
+  const query={select:()=>query,eq:()=>query,maybeSingle:state.read};
+  return query;
+},rpc:async(name:string)=>{
   if(name==='rpc_assessor_exam_open'){
     state.opened++;
     return {data:{attempt_id:`attempt-${state.opened}`,phase:'posttest',passing_percent:80,pretest_late:false,
       questions:[{id:'q1',prompt_en:'Question',prompt_fil:'Tanong',options:[{en:'Correct',fil:'Tama'},{en:'Wrong',fil:'Mali'}]}]},error:null};
   }
   state.submissions++;
+  if(state.lost)throw new Error("connection reset");
   return {data:{score_percent:state.submissions===1?79:80,passed:state.submissions>1,phase:'posttest',pretest_late:false},error:null};
 }})}));
-afterEach(()=>{cleanup();state.submissions=0;state.opened=0;state.refreshes=0;});
+afterEach(()=>{cleanup();state.submissions=0;state.opened=0;state.refreshes=0;state.lost=false;state.read.mockReset();});
 
 it('shows a failed result, permits retry, and stops after a passing attempt',async()=>{
   render(<AssessorExam chapterId="chapter" phase="posttest" locale="en" chapterHref="/chapter"/>);
@@ -64,4 +69,36 @@ it('preserves choices offline and protects departure up to a confirmed Chapter 2
   await screen.findByText('Score: 79%');
   await waitFor(()=>expect(unload()).toBe(false));
   expect(screen.queryByText('Review my results')).toBeNull();
+});
+
+it.each(['open','submitted'])('checks a lost Chapter 3 submission and recovers an %s attempt without replay',async status=>{
+  state.lost=true;
+  state.read.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({data:{
+    status,phase:'posttest',score_percent:85,passed:true,pretest_late:false,
+  }});
+  render(<AssessorExam chapterId="chapter" phase="posttest" locale="en" chapterHref="/assessor/chapter-3"/>);
+  fireEvent.click(screen.getByRole('button',{name:'Start exam'}));
+  const choice=await screen.findByRole('radio',{name:'Correct'});
+  fireEvent.click(choice);
+  expect(screen.getByText('Answered 1/1')).toBeVisible();
+  expect(window.dispatchEvent(new Event('beforeunload',{cancelable:true}))).toBe(false);
+  fireEvent.click(screen.getByRole('button',{name:'Submit answers'}));
+  const check=await screen.findByRole('button',{name:'Check saved score'});
+  expect(screen.queryByRole('button',{name:'Submit answers'})).toBeNull();
+  fireEvent.click(check);
+  await screen.findByText(/Score still unconfirmed/);
+  expect(choice).toBeChecked();
+  expect(choice).toBeDisabled();
+  fireEvent.click(check);
+  if(status==='submitted'){
+    expect(await screen.findByText('Score: 85%')).toBeVisible();
+    expect(screen.getByRole('link',{name:'Start orientation'})).toBeVisible();
+    expect(window.dispatchEvent(new Event('beforeunload',{cancelable:true}))).toBe(true);
+  }else{
+    expect(await screen.findByRole('button',{name:'Submit answers'})).toBeEnabled();
+    expect(choice).toBeChecked();
+    expect(choice).toBeEnabled();
+  }
+  expect(state.submissions).toBe(1);
+  expect(state.opened).toBe(1);
 });

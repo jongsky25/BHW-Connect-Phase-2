@@ -32,10 +32,13 @@ export function AssessorQualificationCard({chapterId,chapterTitle,chapterHref,lo
   };
   async function ensure(){
     setBusy(true);setError(null);
-    const {error:rpcError}=await createClient().rpc('rpc_assessor_qualification_ensure',{p_chapter_id:chapterId});
-    if(rpcError)setError(text('Hindi maibigay ang kwalipikasyon. Subukan muli o makipag-ugnayan sa administrator.','Could not issue qualification. Try again or contact an administrator.'));
-    else router.refresh();
-    setBusy(false);
+    try {
+      const {data,error:rpcError}=await createClient().rpc('rpc_assessor_qualification_ensure',{p_chapter_id:chapterId});
+      if(rpcError||!data)throw new Error('Unconfirmed qualification');
+      router.refresh();
+    } catch {
+      setError(text('Hindi makumpirma ang kwalipikasyon. Subukang muli o makipag-ugnayan sa administrator.','Qualification unconfirmed. Try again or contact an administrator.'));
+    } finally {setBusy(false);}
   }
   return <article className="rounded-xl border border-ink/15 p-5">
     <h2 className="text-lg font-semibold">{chapterTitle}</h2>
