@@ -30,11 +30,11 @@ export function OverallCertificateRecovery({programId, progress, locale}: {
     }
   }
 
-  return <div className="mt-3 space-y-2 rounded-lg bg-ink/5 p-4">
+  return <div className="mt-3 min-w-0 wrap-anywhere space-y-2 rounded-lg bg-ink/5 p-4">
     <p>{en ? 'All three chapters match, but the overall certificate is missing. Recheck eligibility and issue it if eligible.'
       : 'Tugma ang tatlong kabanata ngunit walang pangkalahatang sertipiko. Suriin muli at ibigay ito kung kwalipikado.'}</p>
     <button type="button" disabled={state==='checking'||state==='confirmed'} onClick={recover}
-      className="min-h-11 rounded bg-primary px-4 py-3 font-medium text-on-primary disabled:opacity-60">
+      className="min-h-11 max-w-full whitespace-normal wrap-anywhere rounded bg-primary px-4 py-3 font-medium text-on-primary disabled:opacity-60">
       {state==='checking' ? (en?'Checking…':'Sinusuri…') : (en?'Recover overall certificate':'Kunin ang pangkalahatang sertipiko')}
     </button>
     {state==='confirmed' && <p role="status">{en?'Record confirmed. Refreshing…':'Nakumpirma ang tala. Nire-refresh…'}</p>}

@@ -117,7 +117,7 @@ export function AssessorExam({chapterId,phase,locale,chapterHref}:{chapterId:str
       <SubmissionGuard locale={locale} answered={Object.keys(answers).length} total={attempt.questions.length} busy={busy}/>
       <TestQuestionFields questions={attempt.questions} locale={locale} answers={answers}
         onAnswer={(id,option)=>setAnswers(prev=>({...prev,[id]:option}))} disabled={busy||unconfirmed} namePrefix={`assessor-${phase}`} />
-      {unconfirmed ? <button type="button" onClick={checkAttempt} disabled={busy} className="min-h-11 self-start rounded border border-primary px-4 py-3 underline">
+      {unconfirmed ? <button type="button" onClick={checkAttempt} disabled={busy} className="min-h-11 max-w-full whitespace-normal wrap-anywhere self-start rounded border border-primary px-4 py-3 underline">
         {busy?text('Sinusuri…','Checking…'):text('Suriin ang naitalang iskor','Check saved score')}
       </button> : <button type="submit" disabled={busy} className="self-start rounded bg-primary px-4 py-3 font-medium text-on-primary disabled:opacity-60">
         {busy?text('Isinusumite…','Submitting…'):text('Isumite ang mga sagot','Submit answers')}
