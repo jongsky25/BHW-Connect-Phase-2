@@ -6,6 +6,7 @@ export type NotificationType =
   | "assessment.arrangement"
   | "assessment.formal_feedback"
   | "assessment.chapter_review"
+  | "pilot.invitation"
   | "forum.reply"
   | "flipchart.reviewed"
   | "user.transferred"
