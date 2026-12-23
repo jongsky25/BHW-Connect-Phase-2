@@ -22,3 +22,14 @@ begin
     or (select count(*) from public.audit_events where subject_id=original and event_type='assessor.overall_award.issued')<>1
     then raise exception 'recovery changed an earned certificate'; end if;
 end;
+
+-- Switch to the local city administrator for one read of this exact chapter.
+-- Do not run automated tests on hosted data.
+perform set_config('request.jwt.claim.sub',(select auth_user_id::text from public.users where id=author),true);
+result := public.rpc_training_dashboard(null,chapter,'assessor',(select username from public.users where id=actor),1);
+if result#>>'{assessor_monitoring,overall_active}' is distinct from '1'
+  or result#>>'{people,0,overall_active}' is distinct from 'true'
+  or result#>>'{people,0,chapters,0,final_completed}' is distinct from 'true'
+  or result#>>'{people,0,chapters,0,retry_phase}' is not null
+  or result::text like '%correct_option_index%'
+  then raise exception 'admin follow-up did not reflect the completed journey'; end if;

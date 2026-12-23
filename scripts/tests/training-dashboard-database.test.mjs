@@ -110,6 +110,19 @@ beforeAll(async () => {
   await db.exec(migration);
   const timestamps = readFileSync(new URL('../../supabase/migrations/20261011000000_training_dashboard_timestamps_scores.sql', import.meta.url), 'utf8');
   await db.exec(timestamps);
+  await db.exec(`
+    create table public.super_admin_personas(persona_user_id uuid);
+    alter table public.assessor_exam_attempts add column passed boolean;
+    alter table public.assessor_orientation_attempts add column passed boolean, add column orientation_version text default 's1';
+    create table assessor_private.orientation_units(chapter_key text, curriculum_version text, orientation_version text);
+    insert into assessor_private.orientation_units values('chapter-1','v1','s1');
+    create table assessor_private.chapter3_releases(chapter_id uuid,curriculum_version text,enabled boolean);
+    create schema assessor_rollout_private;
+    create table assessor_rollout_private.overall_awards(id uuid primary key,program_id uuid,actor_id uuid,status text);
+    create function assessor_rollout_private.overall_award_current_status(w uuid) returns text language sql as
+      $$ select status from assessor_rollout_private.overall_awards where id=w $$;
+  `);
+  await db.exec(readFileSync(new URL('../../supabase/migrations/20261223042700_assessor_dashboard_followup.sql', import.meta.url),'utf8'));
 }, 30000);
 
 afterAll(async () => { await db?.close(); });
@@ -175,4 +188,34 @@ describe('training dashboard catchment and course measures', () => {
     await expect(as(v.bhwA)).rejects.toThrow(/not authorized/);
     await expect(as(null)).rejects.toThrow(/permission denied/);
   });
+});
+
+it('counts failed stages using saved decisions and restricts current overall status to the catchment',async()=>{
+  const args=[v.assessorRegion,v.chapter];
+  const exam=(phase,passed,time)=>db.query(`insert into assessor_exam_attempts values
+    ($1,$2,'v1',$3,60,$4,$4,$5)`,[...args,phase,time,passed]);
+  try {
+    await exam('pretest',false,'2026-09-01');
+    await db.query("insert into assessor_rollout_private.overall_awards values ($1,$2,$3,'active')",[id(88),v.program,v.assessorCity]);
+    expect((await as(v.doh)).assessor_monitoring).toEqual({exam_retry:0,scoring_retry:0,overall_active:1});
+    await exam('posttest',false,'2026-09-03');
+    expect((await as(v.doh)).assessor_monitoring.exam_retry).toBe(1);
+    expect((await as(v.cityAdmin)).assessor_monitoring.exam_retry).toBe(0);
+    await exam('posttest',true,'2026-09-04');
+    await db.query("insert into assessor_orientation_attempts values ($1,$2,'v1',11,12,'2026-09-05',false,'s1')",args);
+    await db.query("update assessor_rollout_private.overall_awards set status='suspended'");
+    const result=await as(v.doh);
+    expect(result.assessor_monitoring).toEqual({exam_retry:0,scoring_retry:1,overall_active:0});
+    expect(result.people.find(p=>p.user_id===args[0]).chapters[0].retry_phase).toBe('orientation');
+    await db.query("insert into assessor_orientation_attempts values ($1,$2,'v1',10,12,'2026-09-06',true,'s1')",args);
+    expect((await as(v.doh)).assessor_monitoring.scoring_retry).toBe(0);
+    await db.query('insert into super_admin_personas values ($1)',[v.doh]);
+    const preview=await as(v.doh);
+    expect(preview.assessor_monitoring).toBeNull();
+    expect(preview.people.every(p=>p.overall_active===null)).toBe(true);
+  } finally {
+    for(const table of ['assessor_exam_attempts','assessor_orientation_attempts'])
+      await db.query('delete from '+table+' where assessor_user_id=$1',[args[0]]);
+    await db.exec('delete from super_admin_personas; delete from assessor_rollout_private.overall_awards');
+  }
 });

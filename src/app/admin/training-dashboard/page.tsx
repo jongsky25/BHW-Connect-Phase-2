@@ -1,3 +1,4 @@
+import { AssessorMonitoringPanel } from "@/components/admin/assessor-monitoring";
 import * as Sentry from "@sentry/nextjs";
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
@@ -180,6 +181,8 @@ export default async function TrainingDashboardPage({
             })}
           </div>
 
+          {dashboard.assessor_monitoring && <AssessorMonitoringPanel counts={dashboard.assessor_monitoring} locale={locale} />}
+
           {areas.size > 0 ? (
             <section className="space-y-3" aria-label={t("areas")}>
               <h2 className="text-xl font-semibold text-ink">{t("areas")}</h2>
@@ -274,6 +277,7 @@ function PersonCard({
   t: DashboardTranslations;
   locale: "en" | "fil";
 }) {
+  const needsRetry = person.role === "assessor" && person.chapters.some(chapter => chapter.retry_phase);
   const status = progressStatus(person);
   const statusLabel = (value: ReturnType<typeof progressStatus>) =>
     value === "final_completed" ? t(person.role === "bhw" ? "certified" : "qualified") : t(value);
@@ -294,11 +298,13 @@ function PersonCard({
     <li className="rounded-xl border border-ink/15 bg-canvas">
       <details className="group">
         <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-4 focus-visible:outline-2 focus-visible:outline-secondary">
-          <span>
+          <span className="min-w-0 wrap-anywhere">
             <span className="block font-semibold text-ink">{person.full_name}</span>
             <span className="block text-sm text-ink/65">{person.role === "bhw" ? "BHW" : t("assessor")} · {person.org_unit_name} · @{person.username}</span>
           </span>
-          <span className="flex items-center gap-3 text-sm">
+          <span className="flex flex-wrap items-center gap-3 text-sm">
+            {needsRetry && <span className="rounded bg-warning/15 px-2 py-1 font-medium">{locale === "en" ? "Retry needed" : "Kailangang umulit"}</span>}
+            {person.role === "assessor" && person.overall_active && <span className="rounded bg-success/10 px-2 py-1">{locale === "en" ? "Active three-chapter certificate" : "Aktibong sertipiko sa tatlong kabanata"}</span>}
             <span className="font-medium text-ink">{statusLabel(status)}</span>
             <span className="tabular-nums text-ink/70">{person.lesson_done}/{person.lesson_total}</span>
             <span aria-hidden="true" className="text-ink/60 group-open:rotate-180">⌄</span>
@@ -313,6 +319,11 @@ function PersonCard({
                 <div>
                   <p className="font-medium text-ink">{title(chapter)}</p>
                   <p className="text-sm text-ink/65">{statusLabel(chapterStatus)} · {t("lessons", { done: chapter.lesson_done, total: chapter.lesson_total })}</p>
+                  {person.role === "assessor" && chapter.retry_phase && <p className="mt-1 text-sm font-medium">
+                    {chapter.retry_phase === "orientation"
+                      ? (locale === "en" ? "Review the scoring guide and retry the exercise." : "Balikan ang gabay sa pagmamarka at ulitin ang pagsasanay.")
+                      : (locale === "en" ? "Review the lessons and retry the post-test." : "Balikan ang mga aralin at ulitin ang pangwakas na pagsusulit.")}
+                  </p>}
                   <div className="mt-2">{dates(chapter)}</div>
                   {chapter.scores.length > 0 ? (
                     <ul className="mt-2 flex flex-wrap gap-2 text-xs text-ink/75">
