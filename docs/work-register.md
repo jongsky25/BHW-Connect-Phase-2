@@ -77,3 +77,10 @@ no migration, content load, live flags or learner data mutation. Check its PR
 release receipt before treating it as deployed.
 All phases apply to Chapter 1 before expansion; Waray and TESDA alignment are
 excluded. Consult remote PR state before resuming an unmerged planning branch.
+
+## Three-chapter readiness after #535
+
+The [pilot readiness handoff](work-items/assessor-pilot-readiness.md) supersedes
+the earlier planning position for this task. One coordinating session owns
+`feat/assessor-pilot-readiness`, the dashboard migration and the release.
+See the merge PR for CI, pilot verification and limitations. No parallel batch.
